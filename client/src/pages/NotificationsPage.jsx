@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-import { AlertCircle, CheckCircle, Info, CheckCheck, Loader2 } from 'lucide-react';
+import { AlertCircle, CheckCircle, CheckCheck, Bell } from 'lucide-react';
+import {
+  PageHeader,
+  GlassCard,
+  GradientButton,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+} from '../components/ui';
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
@@ -36,77 +44,68 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#2B2B2B] tracking-tight">Security Notifications & System Alerts</h1>
-          <p className="text-xs text-[#6B7280] mt-1">
-            Operational alert feed capturing real-time security triggers, threat warnings, and cluster status updates.
-          </p>
-        </div>
-
-        {notifications.some((n) => !n.read) && (
-          <button
-            onClick={handleMarkAllRead}
-            className="px-4 py-2.5 bg-[#8E9A7D] hover:bg-[#7F8F73] text-white text-xs font-semibold rounded-xl transition-colors flex items-center space-x-2 shadow-xs self-start sm:self-auto"
-          >
-            <CheckCheck className="w-4 h-4" />
-            <span>Mark All as Read</span>
-          </button>
-        )}
-      </div>
+    <div className="space-y-8 max-w-5xl mx-auto pb-8">
+      <PageHeader
+        eyebrow="Alert Telemetry"
+        icon={Bell}
+        title="Security Notifications & System Alerts"
+        description="Operational alert feed capturing real-time security triggers, threat warnings, and cluster status updates."
+        actions={
+          notifications.some((n) => !n.read) && (
+            <GradientButton size="sm" onClick={handleMarkAllRead}>
+              <CheckCheck className="w-4 h-4" />
+              <span>Mark All as Read</span>
+            </GradientButton>
+          )
+        }
+      />
 
       {loading ? (
-        <div className="p-16 text-center space-y-3 bg-white rounded-2xl border border-[#E5E7EB]">
-          <Loader2 className="w-8 h-8 text-[#8E9A7D] animate-spin mx-auto" />
-          <p className="text-xs font-mono text-[#6B7280]">Loading notification records...</p>
-        </div>
+        <LoadingState message="Loading notification records..." />
       ) : error ? (
-        <div className="p-6 bg-[#D96C6C]/10 border border-[#D96C6C]/30 rounded-2xl text-xs text-[#D96C6C]">
-          {error}
-        </div>
+        <ErrorState title="Notifications Load Error" message={error} onRetry={fetchNotifications} />
       ) : notifications.length === 0 ? (
-        <div className="p-16 bg-white border border-[#E5E7EB] rounded-2xl text-center text-[#9CA3AF] text-xs space-y-2 shadow-xs">
-          <p className="font-semibold text-[#2B2B2B]">No notifications recorded yet.</p>
-          <p className="text-[#6B7280]">Notifications will appear here automatically when security evaluations run!</p>
-        </div>
+        <EmptyState
+          icon={Bell}
+          title="No notifications recorded yet"
+          description="Notifications will appear here automatically when security evaluations run."
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {notifications.map((n) => (
-            <div
+            <GlassCard
               key={n._id}
-              className={`p-5 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs flex items-start space-x-4 transition-all ${
-                !n.read ? 'border-l-4 border-l-[#8E9A7D]' : 'opacity-80'
+              padding="p-5"
+              className={`flex items-start space-x-4 ${
+                !n.read ? 'border-l-4 border-l-[#C77C9B]' : 'opacity-80'
               }`}
             >
               <div
-                className={`p-2.5 rounded-xl ${
+                className={`p-2.5 rounded-xl shrink-0 border ${
                   n.severity === 'critical'
-                    ? 'bg-[#D96C6C]/15 text-[#D96C6C]'
+                    ? 'bg-[#FCEEEF] text-[#C53F52] border-[#F2BDC4]'
                     : n.severity === 'warning'
-                    ? 'bg-[#D9A441]/15 text-[#D9A441]'
-                    : 'bg-[#5B8C5A]/15 text-[#5B8C5A]'
+                    ? 'bg-[#FEF6E8] text-[#B87514] border-[#F3D6A4]'
+                    : 'bg-[#EBF7F1] text-[#2E7D5B] border-[#BBE5D0]'
                 }`}
               >
-                {n.severity === 'critical' ? (
-                  <AlertCircle className="w-5 h-5 stroke-[1.75]" />
-                ) : n.severity === 'warning' ? (
+                {n.severity === 'critical' || n.severity === 'warning' ? (
                   <AlertCircle className="w-5 h-5 stroke-[1.75]" />
                 ) : (
                   <CheckCircle className="w-5 h-5 stroke-[1.75]" />
                 )}
               </div>
 
-              <div className="flex-1 space-y-1">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-sm font-bold text-[#2B2B2B]">{n.title}</h3>
-                  <span className="text-[11px] text-[#9CA3AF] font-mono">
+              <div className="flex-1 space-y-1 min-w-0">
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <h3 className="font-display text-sm font-semibold text-[#17151D]">{n.title}</h3>
+                  <span className="text-[11px] text-[#77727E] font-mono">
                     {new Date(n.createdAt).toLocaleString()}
                   </span>
                 </div>
-                <p className="text-xs text-[#6B7280]">{n.message}</p>
+                <p className="text-xs text-[#5C5470] leading-relaxed">{n.message}</p>
               </div>
-            </div>
+            </GlassCard>
           ))}
         </div>
       )}

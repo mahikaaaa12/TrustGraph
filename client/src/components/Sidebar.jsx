@@ -1,9 +1,9 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { BrandLogo } from './ui';
 import {
-  Shield,
   PieChart,
   FileText,
   Image,
@@ -29,9 +29,10 @@ import {
   Briefcase,
   Layers,
   Users,
+  X,
 } from 'lucide-react';
 
-export default function Sidebar({ isCollapsed, toggleSidebar }) {
+export default function Sidebar({ isCollapsed, toggleSidebar, mobileOpen = false, onCloseMobile }) {
   const { user, role, hasRole, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -43,47 +44,42 @@ export default function Sidebar({ isCollapsed, toggleSidebar }) {
       ],
     },
     {
-      title: 'CONTENT TRUST',
+      title: 'ANALYSIS',
       items: [
-        { name: 'Creator Workspace', path: '/dashboard/creator', icon: Sparkles, badge: 'NEW', allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
-        { name: 'Post Verification', path: '/dashboard/post-verification', icon: ShieldCheck, badge: 'NEW', allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
-        { name: 'Collaboration Check', path: '/dashboard/brand-collaboration', icon: Briefcase, badge: 'NEW', allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
-        { name: 'Content History', path: '/dashboard/history', icon: Clock, allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
-        { name: 'Batch Analysis', path: '/dashboard/batch', icon: Layers, badge: 'NEW', allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
-      ],
-    },
-    {
-      title: 'FORENSIC ANALYZERS',
-      items: [
-        { name: 'Image Forensics', path: '/dashboard/image', icon: Image, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
-        { name: 'Text Authenticity', path: '/dashboard/text', icon: Type, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Image Analysis', path: '/dashboard/image', icon: Image, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
         { name: 'Document Analysis', path: '/dashboard/document', icon: FileText, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
-        { name: 'Website Security', path: '/dashboard/website', icon: Globe, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Website Analysis', path: '/dashboard/website', icon: Globe, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Text Analysis', path: '/dashboard/text', icon: Type, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Trust Score', path: '/dashboard/trust-score', icon: Award, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Batch Analysis', path: '/dashboard/batch', icon: Layers, allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
       ],
     },
     {
-      title: 'RISK INTELLIGENCE',
+      title: 'INVESTIGATION',
       items: [
-        { name: 'Trust Score', path: '/dashboard/trust-score', icon: Award, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
-        { name: 'Abuse Ring Inspector', path: '/dashboard/investigation', icon: Share2, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
-        { name: 'Risk Simulator', path: '/dashboard/simulator', icon: Zap, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Graph Investigation', path: '/dashboard/investigation', icon: Share2, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Transaction Simulator', path: '/dashboard/simulator', icon: Zap, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Analysis History', path: '/dashboard/history', icon: Clock, allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
         { name: 'Reports', path: '/dashboard/reports', icon: FileSpreadsheet, allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
       ],
     },
     {
-      title: 'INTEGRATIONS',
+      title: 'CREATOR INTELLIGENCE',
       items: [
-        { name: 'Instagram', path: '/dashboard/instagram', icon: Instagram, badge: 'NEW', allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
-        { name: 'API / Connections', path: '/dashboard/api-tester', icon: Terminal, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
+        { name: 'Creator Workspace', path: '/dashboard/creator', icon: Sparkles, allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
+        { name: 'Instagram Analyzer', path: '/dashboard/instagram', icon: Instagram, allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
+        { name: 'Post Verification', path: '/dashboard/post-verification', icon: ShieldCheck, allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
+        { name: 'Brand Collaboration', path: '/dashboard/brand-collaboration', icon: Briefcase, allowedRoles: ['CONTENT_CREATOR', 'ADMIN'] },
       ],
     },
     {
       title: 'SYSTEM',
       items: [
-        { name: 'User Management', path: '/dashboard/users', icon: Users, allowedRoles: ['ADMIN'] },
-        { name: 'Notifications', path: '/dashboard/notifications', icon: Bell, badge: '3', allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
-        { name: 'Error Logs', path: '/dashboard/error-logs', icon: AlertTriangle, allowedRoles: ['ADMIN'] },
+        { name: 'Notifications', path: '/dashboard/notifications', icon: Bell, allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
         { name: 'Settings', path: '/dashboard/settings', icon: Settings, allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
+        { name: 'User Management', path: '/dashboard/users', icon: Users, allowedRoles: ['ADMIN'] },
+        { name: 'Error Logs', path: '/dashboard/error-logs', icon: AlertTriangle, allowedRoles: ['ADMIN'] },
+        { name: 'API Tester', path: '/dashboard/api-tester', icon: Terminal, allowedRoles: ['INDUSTRY_ANALYST', 'ADMIN'] },
         { name: 'Profile', path: '/dashboard/profile', icon: User, allowedRoles: ['INDUSTRY_ANALYST', 'CONTENT_CREATOR', 'ADMIN'] },
       ],
     },
@@ -91,35 +87,55 @@ export default function Sidebar({ isCollapsed, toggleSidebar }) {
 
   const handleLogout = () => {
     logout();
+    if (onCloseMobile) onCloseMobile();
     navigate('/');
   };
 
-  return (
-    <motion.aside
-      animate={{ width: isCollapsed ? 80 : 260 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="relative flex flex-col h-screen bg-white border-r border-[#E5E7EB] z-30 select-none flex-shrink-0"
+  const renderSidebarBody = (collapsedMode) => (
+    <div
+      className="flex flex-col h-full border-r border-[#DED9E3] select-none"
+      style={{ background: 'linear-gradient(180deg, #EFE9F5 0%, #E8E1EF 55%, #E5E3EA 100%)' }}
     >
       {/* Brand Header */}
-      <div className="flex items-center justify-between h-16 px-4 border-b border-[#E5E7EB]">
-        <NavLink to="/dashboard" className="flex items-center space-x-3 overflow-hidden">
-          <div className="w-9 h-9 rounded-xl bg-[#8E9A7D] flex items-center justify-center text-white flex-shrink-0 shadow-sm">
-            <Shield className="w-5 h-5 stroke-[1.75]" />
-          </div>
-          {!isCollapsed && (
-            <div className="flex flex-col">
-              <span className="text-sm font-bold text-[#2B2B2B] tracking-tight">TrustGraph</span>
-              <span className="text-[10px] text-[#6B7280] font-medium uppercase tracking-wider">Security & Content Trust</span>
+      <div className="flex items-center justify-between h-16 px-4 border-b border-[#DED9E3]/90 shrink-0">
+        <NavLink
+          to="/dashboard"
+          onClick={onCloseMobile}
+          className="flex items-center overflow-hidden"
+        >
+          {collapsedMode ? (
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center border border-[#DED9E3] shadow-xs mx-auto"
+              style={{ background: 'linear-gradient(135deg, #17151D 0%, #2B2638 100%)' }}
+            >
+              <span className="font-display font-bold text-xs text-[#E5A2BA]">TG</span>
             </div>
+          ) : (
+            <BrandLogo size="sm" showTagline subtitle="Forensic Platform" />
           )}
         </NavLink>
+
+        {/* Desktop Collapse Toggle */}
         <button
+          type="button"
           onClick={toggleSidebar}
-          className="p-1.5 rounded-lg bg-[#F8F7F4] hover:bg-[#F3F2EF] text-[#6B7280] transition-colors"
-          title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+          className="hidden lg:flex p-1.5 rounded-lg bg-white/75 hover:bg-white text-[#77727E] hover:text-[#17151D] border border-[#DED9E3] transition-colors cursor-pointer"
+          title={collapsedMode ? 'Expand Sidebar' : 'Collapse Sidebar'}
         >
-          {isCollapsed ? <ChevronRight className="w-4 h-4 stroke-[1.5]" /> : <ChevronLeft className="w-4 h-4 stroke-[1.5]" />}
+          {collapsedMode ? <ChevronRight className="w-4 h-4 stroke-[1.75]" /> : <ChevronLeft className="w-4 h-4 stroke-[1.75]" />}
         </button>
+
+        {/* Mobile Close Button */}
+        {onCloseMobile && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="lg:hidden p-1.5 rounded-lg bg-white/75 hover:bg-white text-[#77727E] hover:text-[#17151D] border border-[#DED9E3] transition-colors"
+            aria-label="Close navigation menu"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Navigation Items - Dynamically Filtered per Role */}
@@ -130,8 +146,8 @@ export default function Sidebar({ isCollapsed, toggleSidebar }) {
 
           return (
             <div key={section.title} className="space-y-1">
-              {!isCollapsed && (
-                <h3 className="px-3 text-[10px] font-semibold text-[#9CA3AF] tracking-wider uppercase">
+              {!collapsedMode && (
+                <h3 className="px-3 pb-1 text-[10px] font-mono font-semibold text-[#77727E] tracking-[0.16em] uppercase">
                   {section.title}
                 </h3>
               )}
@@ -142,22 +158,30 @@ export default function Sidebar({ isCollapsed, toggleSidebar }) {
                     key={item.path}
                     to={item.path}
                     end={item.path === '/dashboard'}
+                    onClick={onCloseMobile}
+                    title={collapsedMode ? item.name : undefined}
                     className={({ isActive }) =>
-                      `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                      `group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
                         isActive
-                          ? 'bg-[#8E9A7D] text-white shadow-sm font-semibold'
-                          : 'text-[#6B7280] hover:text-[#2B2B2B] hover:bg-[#F3F2EF]'
+                          ? 'bg-[#17151D] text-white shadow-sm font-semibold'
+                          : 'text-[#5C5470] hover:text-[#17151D] hover:bg-white/70'
                       }`
                     }
                   >
-                    <div className="flex items-center space-x-3">
-                      <Icon className={`w-4 h-4 stroke-[1.75] flex-shrink-0 ${isCollapsed ? 'mx-auto' : ''}`} />
-                      {!isCollapsed && <span>{item.name}</span>}
-                    </div>
-                    {!isCollapsed && item.badge && (
-                      <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#D96C6C]/15 text-[#D96C6C]">
-                        {item.badge}
-                      </span>
+                    {({ isActive }) => (
+                      <>
+                        <div className="flex items-center space-x-3 min-w-0">
+                          <Icon
+                            className={`w-4 h-4 stroke-[1.75] shrink-0 ${
+                              collapsedMode ? 'mx-auto' : ''
+                            } ${isActive ? 'text-[#E5A2BA]' : 'text-[#77727E] group-hover:text-[#17151D]'}`}
+                          />
+                          {!collapsedMode && <span className="truncate">{item.name}</span>}
+                        </div>
+                        {!collapsedMode && isActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#E5A2BA] shrink-0" />
+                        )}
+                      </>
                     )}
                   </NavLink>
                 );
@@ -168,49 +192,99 @@ export default function Sidebar({ isCollapsed, toggleSidebar }) {
       </div>
 
       {/* Public SaaS Site Link */}
-      <div className="px-3 py-2 border-t border-[#E5E7EB]">
+      <div className="px-3 py-2 border-t border-[#DED9E3]/90">
         <NavLink
           to="/"
-          className="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-medium text-[#6B7280] hover:text-[#2B2B2B] hover:bg-[#F3F2EF] transition-colors"
+          onClick={onCloseMobile}
+          title={collapsedMode ? 'Public SaaS Website' : undefined}
+          className="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-medium text-[#5C5470] hover:text-[#17151D] hover:bg-white/70 transition-colors"
         >
-          <Home className="w-4 h-4 stroke-[1.5] flex-shrink-0" />
-          {!isCollapsed && <span>Public SaaS Website</span>}
+          <Home className={`w-4 h-4 stroke-[1.75] shrink-0 ${collapsedMode ? 'mx-auto' : ''}`} />
+          {!collapsedMode && <span>Public Landing</span>}
         </NavLink>
       </div>
 
       {/* User Session Footer */}
-      <div className="p-3 border-t border-[#E5E7EB] bg-[#F8F7F4]/60">
-        {!isCollapsed ? (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-full bg-[#8E9A7D]/20 text-[#7F8F73] border border-[#8E9A7D]/30 flex items-center justify-center font-bold text-xs">
-                {user?.name?.[0] || 'U'}
+      <div className="p-3 border-t border-[#DED9E3]/90 bg-white/45 backdrop-blur-sm shrink-0">
+        {!collapsedMode ? (
+          <div className="flex items-center justify-between gap-2">
+            <NavLink
+              to="/dashboard/profile"
+              onClick={onCloseMobile}
+              className="flex items-center space-x-2.5 overflow-hidden flex-1 hover:opacity-85 transition-opacity"
+            >
+              <div
+                className="w-8 h-8 rounded-full text-white flex items-center justify-center font-display font-bold text-xs shrink-0 shadow-xs"
+                style={{ background: 'linear-gradient(135deg, #C77C9B, #E5A2BA)' }}
+              >
+                {user?.name?.[0]?.toUpperCase() || 'U'}
               </div>
               <div className="flex flex-col truncate">
-                <span className="text-xs font-semibold text-[#2B2B2B] truncate">{user?.name || 'Authenticated User'}</span>
-                <span className="text-[10px] text-[#8E9A7D] font-bold uppercase truncate tracking-wider">
+                <span className="text-xs font-semibold text-[#17151D] truncate">
+                  {user?.name || 'Authenticated User'}
+                </span>
+                <span className="text-[9px] font-mono text-[#77727E] font-semibold uppercase truncate tracking-wider">
                   {role || 'USER'}
                 </span>
               </div>
-            </div>
+            </NavLink>
             <button
+              type="button"
               onClick={handleLogout}
-              className="p-1.5 text-[#9CA3AF] hover:text-[#D96C6C] rounded-lg hover:bg-[#F3F2EF] transition-colors"
+              className="p-1.5 text-[#77727E] hover:text-[#C53F52] rounded-lg hover:bg-white transition-colors shrink-0 cursor-pointer"
               title="Logout Session"
             >
-              <LogOut className="w-4 h-4 stroke-[1.5]" />
+              <LogOut className="w-4 h-4 stroke-[1.75]" />
             </button>
           </div>
         ) : (
           <button
+            type="button"
             onClick={handleLogout}
-            className="w-full py-2 flex items-center justify-center text-[#9CA3AF] hover:text-[#D96C6C] transition-colors"
+            className="w-full py-2 flex items-center justify-center text-[#77727E] hover:text-[#C53F52] transition-colors cursor-pointer"
             title="Logout Session"
           >
-            <LogOut className="w-4 h-4 stroke-[1.5]" />
+            <LogOut className="w-4 h-4 stroke-[1.75]" />
           </button>
         )}
       </div>
-    </motion.aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <motion.aside
+        animate={{ width: isCollapsed ? 76 : 264 }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        className="hidden lg:block relative h-screen z-30 shrink-0"
+      >
+        {renderSidebarBody(isCollapsed)}
+      </motion.aside>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={onCloseMobile}
+              className="fixed inset-0 bg-[#17151D]/40 backdrop-blur-xs"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl"
+            >
+              {renderSidebarBody(false)}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

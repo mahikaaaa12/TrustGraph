@@ -14,10 +14,8 @@ import {
   LogOut,
   CheckCircle,
   AlertTriangle,
-  Clock,
   Laptop,
   Check,
-  X,
   Edit2,
   Save,
   Loader2,
@@ -25,17 +23,25 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
+import {
+  PageHeader,
+  GlassCard,
+  SectionHeader,
+  GradientButton,
+  OutlineButton,
+  StatusBadge,
+  DataTable,
+  Modal,
+} from '../components/ui';
 
 export default function ProfilePage() {
   const { user, logout, updateUser, updateToken } = useAuth();
   const { showToast } = useErrorLogs();
 
-  // Profile Edit State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileName, setProfileName] = useState(user?.name || '');
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Password Change State
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -45,7 +51,6 @@ export default function ProfilePage() {
   const [passwordError, setPasswordError] = useState(null);
   const [passwordSuccess, setPasswordSuccess] = useState(null);
 
-  // Preferences State
   const [preferences, setPreferences] = useState(
     user?.preferences || {
       emailNotifications: true,
@@ -56,11 +61,9 @@ export default function ProfilePage() {
   );
   const [savingPreferences, setSavingPreferences] = useState(false);
 
-  // Login Activity State
   const [loginActivity, setLoginActivity] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(true);
 
-  // Delete Account Modal State
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
@@ -86,7 +89,6 @@ export default function ProfilePage() {
     fetchActivity();
   }, [user]);
 
-  // Handle Profile Update
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!profileName.trim()) {
@@ -103,13 +105,12 @@ export default function ProfilePage() {
         showToast('Profile updated successfully.', 'success');
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to update profile.', 'error');
+      showToast(err.response?.data?.message || err.message || 'Failed to update profile.', 'error');
     } finally {
       setSavingProfile(false);
     }
   };
 
-  // Handle Password Change
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setPasswordError(null);
@@ -125,7 +126,6 @@ export default function ProfilePage() {
       return;
     }
 
-    // Frontend complexity check
     const minLen = newPassword.length >= 8;
     const hasUpper = /[A-Z]/.test(newPassword);
     const hasLower = /[a-z]/.test(newPassword);
@@ -134,7 +134,7 @@ export default function ProfilePage() {
 
     if (!minLen || !hasUpper || !hasLower || !hasNum || !hasSpecial) {
       setPasswordError(
-        'Password does not meet the security requirements: Minimum 8 characters with uppercase, lowercase, number, and special character.'
+        'Password does not meet security requirements: Minimum 8 characters with uppercase, lowercase, number, and special character.'
       );
       return;
     }
@@ -158,7 +158,7 @@ export default function ProfilePage() {
         showToast('Password changed successfully.', 'success');
       }
     } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to change password.';
+      const msg = err.response?.data?.message || err.message || 'Failed to change password.';
       setPasswordError(msg);
       showToast(msg, 'error');
     } finally {
@@ -166,7 +166,6 @@ export default function ProfilePage() {
     }
   };
 
-  // Handle Preferences Toggle
   const handleTogglePreference = async (key) => {
     const updated = {
       ...preferences,
@@ -188,7 +187,6 @@ export default function ProfilePage() {
     }
   };
 
-  // Handle Account Deletion
   const handleDeleteAccount = async (e) => {
     e.preventDefault();
     if (!deletePassword) {
@@ -206,7 +204,7 @@ export default function ProfilePage() {
         logout();
       }
     } catch (err) {
-      setDeleteError(err.response?.data?.message || 'Failed to delete account.');
+      setDeleteError(err.response?.data?.message || err.message || 'Failed to delete account.');
     } finally {
       setDeletingAccount(false);
     }
@@ -220,207 +218,185 @@ export default function ProfilePage() {
     if (/[0-9]/.test(newPassword)) score++;
     if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPassword)) score++;
 
-    if (score <= 2) return { label: 'Weak', color: 'text-[#D96C6C]', bg: 'bg-[#D96C6C]' };
-    if (score === 3) return { label: 'Medium', color: 'text-[#D9A441]', bg: 'bg-[#D9A441]' };
-    return { label: 'Strong', color: 'text-[#5B8C5A]', bg: 'bg-[#5B8C5A]' };
+    if (score <= 2) return { label: 'Weak', color: 'text-[#C53F52]', bg: 'bg-[#C53F52]' };
+    if (score === 3) return { label: 'Medium', color: 'text-[#B87514]', bg: 'bg-[#B87514]' };
+    return { label: 'Strong', color: 'text-[#2E7D5B]', bg: 'bg-[#2E7D5B]' };
   };
 
   const strength = getPasswordStrength();
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto pb-16">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-[#2B2B2B] tracking-tight">Account & Security Center</h1>
-        <p className="text-xs text-[#6B7280] mt-1">
-          Manage your analyst identity, security credentials, active sessions, and communication preferences.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Identity & Security"
+        icon={User}
+        title="Account & Security Center"
+        description="Manage your operator identity, security credentials, active sessions, and notification preferences."
+      />
 
       {/* 1. Account Information Card */}
-      <div className="p-8 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-[#E5E7EB] pb-6">
+      <GlassCard className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-[#DED9E3] pb-6">
           <div className="flex items-center space-x-4">
-            <div className="w-16 h-16 rounded-full bg-[#8E9A7D]/20 text-[#7F8F73] border border-[#8E9A7D]/30 flex items-center justify-center font-extrabold text-2xl">
-              {user?.name?.[0] || 'U'}
+            <div
+              className="w-16 h-16 rounded-full text-white flex items-center justify-center font-display font-bold text-2xl shadow-sm shrink-0"
+              style={{ background: 'linear-gradient(135deg, #C77C9B, #E5A2BA)' }}
+            >
+              {user?.name?.[0]?.toUpperCase() || 'U'}
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center space-x-2">
-                <h2 className="text-xl font-bold text-[#2B2B2B]">{user?.name || 'Security Analyst'}</h2>
-                <span className="w-2 h-2 rounded-full bg-[#5B8C5A]" title="Account Active" />
+                <h2 className="font-display text-xl font-semibold text-[#17151D] truncate">
+                  {user?.name || 'Security Analyst'}
+                </h2>
+                <span className="w-2 h-2 rounded-full bg-[#2E7D5B] shrink-0" title="Account Active" />
               </div>
-              <p className="text-xs text-[#6B7280] font-mono">{user?.email || 'analyst@trustgraph.org'}</p>
+              <p className="text-xs text-[#77727E] font-mono truncate">{user?.email || 'analyst@trustgraph.org'}</p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
-            <span className="px-3.5 py-1.5 rounded-full bg-[#F8F7F4] text-[#7F8F73] border border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider">
-              {user?.role || 'analyst'} Role
-            </span>
-            <button
-              onClick={() => setIsEditingProfile(!isEditingProfile)}
-              className="px-3 py-1.5 bg-[#F8F7F4] hover:bg-[#E5E7EB] text-[#2B2B2B] text-xs font-semibold rounded-xl border border-[#E5E7EB] transition-colors flex items-center space-x-1.5"
-            >
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusBadge status="lavender">{user?.role || 'analyst'} Role</StatusBadge>
+            <OutlineButton size="sm" onClick={() => setIsEditingProfile(!isEditingProfile)}>
               <Edit2 className="w-3.5 h-3.5" />
               <span>{isEditingProfile ? 'Cancel' : 'Edit Profile'}</span>
-            </button>
+            </OutlineButton>
           </div>
         </div>
 
-        {/* Inline Profile Edit Form */}
         {isEditingProfile && (
-          <form onSubmit={handleSaveProfile} className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-3">
-            <h3 className="text-xs font-bold text-[#2B2B2B]">Edit Display Name:</h3>
+          <form onSubmit={handleSaveProfile} className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-3">
+            <h3 className="text-xs font-semibold text-[#17151D]">Edit Display Name</h3>
             <div className="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
                 value={profileName}
                 onChange={(e) => setProfileName(e.target.value)}
                 placeholder="Full Name"
-                className="flex-1 px-3 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] font-mono focus:outline-none focus:border-[#8E9A7D]"
+                className="flex-1 px-3.5 py-2 tg-input text-xs font-mono"
               />
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="px-4 py-2 bg-[#8E9A7D] hover:bg-[#7F8F73] disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors flex items-center justify-center space-x-1.5 shadow-xs"
-              >
+              <GradientButton type="submit" disabled={savingProfile} size="sm">
                 {savingProfile ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                 <span>Save Changes</span>
-              </button>
+              </GradientButton>
             </div>
-            <p className="text-[11px] text-[#9CA3AF]">
-              Note: Email address, Analyst Role, and Account ID are fixed security identifiers and cannot be altered.
+            <p className="text-[11px] text-[#77727E]">
+              Note: Email address, Role, and Account ID are fixed security identifiers and cannot be altered.
             </p>
           </form>
         )}
 
-        {/* Account Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono">
-          <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-            <span className="text-[#9CA3AF] text-[11px]">Account ID</span>
-            <p className="text-[#2B2B2B] truncate font-bold">{user?._id || 'acc_66b0e81ac8e2'}</p>
+          <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+            <span className="text-[#77727E] text-[10px] uppercase">Account ID</span>
+            <p className="text-[#17151D] truncate font-semibold">{user?._id || 'acc_66b0e81ac8e2'}</p>
           </div>
-          <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-            <span className="text-[#9CA3AF] text-[11px]">Account Status</span>
-            <p className="text-[#5B8C5A] font-bold uppercase">{user?.status || 'Active'}</p>
+          <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+            <span className="text-[#77727E] text-[10px] uppercase">Account Status</span>
+            <p className="text-[#2E7D5B] font-semibold uppercase">{user?.status || 'Active'}</p>
           </div>
-          <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-            <span className="text-[#9CA3AF] text-[11px]">Created Date</span>
-            <p className="text-[#2B2B2B] font-bold">
-              {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'August 2026'}
+          <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+            <span className="text-[#77727E] text-[10px] uppercase">Created Date</span>
+            <p className="text-[#17151D] font-semibold">
+              {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Active'}
             </p>
           </div>
-          <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-            <span className="text-[#9CA3AF] text-[11px]">Trust Level</span>
-            <p className="text-[#5B8C5A] font-bold">{user?.trustLevelScore || 50}.0 / 100</p>
+          <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+            <span className="text-[#77727E] text-[10px] uppercase">Trust Level</span>
+            <p className="text-[#2E7D5B] font-semibold">{user?.trustLevelScore || 50}.0 / 100</p>
           </div>
         </div>
-      </div>
+      </GlassCard>
 
-      {/* 2. Security Overview & Change Password Grid */}
+      {/* 2. Security Overview & Change Password */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Security Status Summary */}
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-          <div className="flex items-center space-x-2 text-[#2B2B2B] font-bold text-sm border-b border-[#E5E7EB] pb-3">
-            <Shield className="w-4 h-4 text-[#8E9A7D]" />
-            <span>Account Security Status</span>
-          </div>
-
-          <div className="space-y-3 text-xs">
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
-              <span className="text-[#6B7280]">Password Strength</span>
-              <span className="font-semibold text-[#5B8C5A] flex items-center space-x-1">
+        <GlassCard className="space-y-4">
+          <SectionHeader icon={Shield} title="Account Security Status" />
+          <div className="space-y-2.5 text-xs">
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between">
+              <span className="text-[#77727E]">Password Hashing</span>
+              <span className="font-semibold text-[#2E7D5B] flex items-center space-x-1">
                 <CheckCircle className="w-3.5 h-3.5" />
-                <span>Encrypted (bcrypt)</span>
+                <span>bcrypt</span>
               </span>
             </div>
-
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
-              <span className="text-[#6B7280]">Authentication</span>
-              <span className="font-semibold text-[#5B8C5A]">JWT (HMAC-SHA256)</span>
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between">
+              <span className="text-[#77727E]">Authentication</span>
+              <span className="font-mono font-semibold text-[#2E7D5B]">JWT HS256</span>
             </div>
-
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
-              <span className="text-[#6B7280]">Session Status</span>
-              <span className="font-semibold text-[#5B8C5A] flex items-center space-x-1">
-                <span className="w-2 h-2 rounded-full bg-[#5B8C5A]" />
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between">
+              <span className="text-[#77727E]">Session Status</span>
+              <span className="font-semibold text-[#2E7D5B] flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#2E7D5B]" />
                 <span>Active</span>
               </span>
             </div>
-
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
-              <span className="text-[#6B7280]">Two-Factor Auth</span>
-              <span className="font-semibold text-[#9CA3AF]">Not Configured</span>
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between">
+              <span className="text-[#77727E]">Two-Factor Auth</span>
+              <span className="font-semibold text-[#77727E]">Not Configured</span>
             </div>
-
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between font-mono text-[11px]">
-              <span className="text-[#6B7280]">Last Password Change</span>
-              <span className="text-[#2B2B2B]">
-                {user?.lastPasswordChangeAt
-                  ? new Date(user.lastPasswordChangeAt).toLocaleDateString()
-                  : 'Recent'}
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between font-mono text-[11px]">
+              <span className="text-[#77727E]">Password Changed</span>
+              <span className="text-[#17151D]">
+                {user?.lastPasswordChangeAt ? new Date(user.lastPasswordChangeAt).toLocaleDateString() : 'Recent'}
               </span>
             </div>
           </div>
-        </div>
+        </GlassCard>
 
-        {/* Change Password Form (2 Columns Wide on LG) */}
-        <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-          <div className="flex items-center space-x-2 text-[#2B2B2B] font-bold text-sm border-b border-[#E5E7EB] pb-3">
-            <Lock className="w-4 h-4 text-[#8E9A7D]" />
-            <span>Change Security Password</span>
-          </div>
+        <GlassCard className="lg:col-span-2 space-y-4">
+          <SectionHeader icon={Lock} title="Change Security Password" />
 
           <form onSubmit={handleChangePassword} className="space-y-4 text-xs">
             {passwordError && (
-              <div className="p-3 bg-[#D96C6C]/10 border border-[#D96C6C]/30 rounded-xl text-[#D96C6C] flex items-center space-x-2">
-                <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+              <div className="p-3 bg-[#FCEEEF] border border-[#F2BDC4] rounded-xl text-[#C53F52] flex items-center space-x-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{passwordError}</span>
               </div>
             )}
 
             {passwordSuccess && (
-              <div className="p-3 bg-[#5B8C5A]/10 border border-[#5B8C5A]/30 rounded-xl text-[#5B8C5A] flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 flex-shrink-0" />
+              <div className="p-3 bg-[#EBF7F1] border border-[#BBE5D0] rounded-xl text-[#2E7D5B] flex items-center space-x-2">
+                <CheckCircle className="w-4 h-4 shrink-0" />
                 <span>{passwordSuccess}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-[#6B7280] font-medium mb-1">Current Password</label>
+              <label className="block text-[#5C5470] font-semibold mb-1">Current Password</label>
               <div className="relative">
                 <input
                   type={showCurrentPassword ? 'text' : 'password'}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter current password"
-                  className="w-full px-3.5 py-2 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] font-mono focus:outline-none focus:border-[#8E9A7D]"
+                  className="w-full px-3.5 py-2.5 tg-input text-xs font-mono pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  className="absolute right-3 top-2.5 text-[#9CA3AF] hover:text-[#2B2B2B]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77727E] hover:text-[#17151D]"
                 >
                   {showCurrentPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-[#6B7280] font-medium mb-1">New Password</label>
+                <label className="block text-[#5C5470] font-semibold mb-1">New Password</label>
                 <div className="relative">
                   <input
                     type={showNewPassword ? 'text' : 'password'}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Min 8 characters"
-                    className="w-full px-3.5 py-2 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] font-mono focus:outline-none focus:border-[#8E9A7D]"
+                    className="w-full px-3.5 py-2.5 tg-input text-xs font-mono pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-2.5 text-[#9CA3AF] hover:text-[#2B2B2B]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77727E] hover:text-[#17151D]"
                   >
                     {showNewPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -428,23 +404,22 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-[#6B7280] font-medium mb-1">Confirm New Password</label>
+                <label className="block text-[#5C5470] font-semibold mb-1">Confirm New Password</label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm new password"
-                  className="w-full px-3.5 py-2 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] font-mono focus:outline-none focus:border-[#8E9A7D]"
+                  className="w-full px-3.5 py-2.5 tg-input text-xs font-mono"
                 />
               </div>
             </div>
 
-            {/* Password Strength Indicator */}
             {strength && (
-              <div className="flex items-center space-x-2 pt-1 text-[11px]">
-                <span className="text-[#9CA3AF]">Strength:</span>
+              <div className="flex items-center space-x-2.5 pt-1 text-[11px]">
+                <span className="text-[#77727E]">Strength:</span>
                 <span className={`font-semibold ${strength.color}`}>{strength.label}</span>
-                <div className="flex-1 h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
+                <div className="flex-1 h-1.5 bg-[#ECE7F1] rounded-full overflow-hidden">
                   <div
                     className={`h-full ${strength.bg}`}
                     style={{
@@ -455,144 +430,115 @@ export default function ProfilePage() {
               </div>
             )}
 
-            <div className="flex justify-end pt-2">
-              <button
-                type="submit"
-                disabled={savingPassword}
-                className="px-4 py-2 bg-[#8E9A7D] hover:bg-[#7F8F73] disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors flex items-center space-x-1.5 shadow-xs"
-              >
+            <div className="flex justify-end pt-1">
+              <GradientButton type="submit" disabled={savingPassword} size="sm">
                 {savingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Update Password</span>
-              </button>
+              </GradientButton>
             </div>
           </form>
-        </div>
+        </GlassCard>
       </div>
 
       {/* 3. Session Management & 2FA Info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Session Management */}
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-            <div className="flex items-center space-x-2 text-[#2B2B2B] font-bold text-sm">
-              <Key className="w-4 h-4 text-[#8E9A7D]" />
-              <span>Active Security Session</span>
-            </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#5B8C5A]/15 text-[#5B8C5A] text-[10px] font-bold">
-              Active
-            </span>
-          </div>
+        <GlassCard className="space-y-4">
+          <SectionHeader
+            icon={Key}
+            title="Active Security Session"
+            action={<StatusBadge status="success">Active</StatusBadge>}
+          />
 
-          <div className="space-y-3 text-xs font-mono">
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
-              <span className="text-[#6B7280]">Authentication Type</span>
-              <span className="text-[#2B2B2B] font-semibold">JWT Bearer Token</span>
+          <div className="space-y-2.5 text-xs font-mono">
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between">
+              <span className="text-[#77727E]">Authentication Type</span>
+              <span className="text-[#17151D] font-semibold">JWT Bearer Token</span>
             </div>
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
-              <span className="text-[#6B7280]">Client Environment</span>
-              <span className="text-[#2B2B2B] flex items-center space-x-1">
-                <Laptop className="w-3.5 h-3.5 text-[#8E9A7D]" />
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between">
+              <span className="text-[#77727E]">Client Environment</span>
+              <span className="text-[#17151D] flex items-center space-x-1.5">
+                <Laptop className="w-3.5 h-3.5 text-[#C77C9B]" />
                 <span>Web Browser Session</span>
               </span>
             </div>
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-center justify-between">
-              <span className="text-[#6B7280]">Session Lifetime</span>
-              <span className="text-[#2B2B2B]">24 Hours (Rolling Expiry)</span>
+            <div className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-center justify-between">
+              <span className="text-[#77727E]">Session Lifetime</span>
+              <span className="text-[#17151D]">24 Hours (Rolling)</span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 pt-2">
-            <button
-              onClick={logout}
-              className="flex-1 px-3 py-2 bg-[#F8F7F4] hover:bg-[#E5E7EB] text-[#2B2B2B] text-xs font-semibold rounded-xl border border-[#E5E7EB] transition-colors flex items-center justify-center space-x-1.5"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out This Session</span>
-            </button>
-          </div>
-        </div>
+          <OutlineButton onClick={logout} className="w-full">
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out This Session</span>
+          </OutlineButton>
+        </GlassCard>
 
-        {/* Two-Factor Authentication Info */}
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-            <div className="flex items-center space-x-2 text-[#2B2B2B] font-bold text-sm">
-              <Smartphone className="w-4 h-4 text-[#8E9A7D]" />
-              <span>Two-Factor Authentication (2FA)</span>
-            </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#9CA3AF]/15 text-[#6B7280] text-[10px] font-bold">
-              Disabled
-            </span>
-          </div>
-
-          <p className="text-xs text-[#6B7280] leading-relaxed">
+        <GlassCard className="space-y-4">
+          <SectionHeader
+            icon={Smartphone}
+            title="Two-Factor Authentication (2FA)"
+            action={<StatusBadge status="info">Disabled</StatusBadge>}
+          />
+          <p className="text-xs text-[#77727E] leading-relaxed">
             Two-factor authentication adds an extra layer of defense by requiring an authenticator code or SMS token in addition to your password.
           </p>
-
-          <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] text-xs text-[#9CA3AF] italic">
+          <div className="p-3.5 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] text-xs text-[#77727E] italic">
             Two-factor authentication is not currently configured for this deployment environment.
           </div>
-        </div>
+        </GlassCard>
       </div>
 
       {/* 4. Recent Login Activity */}
-      <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-          <div className="flex items-center space-x-2 text-[#2B2B2B] font-bold text-sm">
-            <History className="w-4 h-4 text-[#8E9A7D]" />
-            <span>Recent Login Activity</span>
-          </div>
-          <span className="text-[11px] text-[#9CA3AF] font-mono">Last 10 Events</span>
-        </div>
+      <GlassCard className="space-y-4">
+        <SectionHeader
+          icon={History}
+          title="Recent Login Activity"
+          action={<span className="text-[11px] text-[#77727E] font-mono">Last 10 Events</span>}
+        />
 
         {loadingActivity ? (
-          <div className="p-8 text-center text-xs text-[#6B7280]">
-            <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#8E9A7D] mb-2" />
+          <div className="p-8 text-center text-xs text-[#77727E]">
+            <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#C77C9B] mb-2" />
             <span>Loading activity history...</span>
           </div>
         ) : loginActivity.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead>
-                <tr className="border-b border-[#E5E7EB] text-[#9CA3AF] text-[11px] uppercase">
-                  <th className="pb-2 font-medium">Timestamp</th>
-                  <th className="pb-2 font-medium">IP Address</th>
-                  <th className="pb-2 font-medium">Device / User Agent</th>
-                  <th className="pb-2 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5E7EB] font-mono">
-                {loginActivity.map((log, index) => (
-                  <tr key={index} className="hover:bg-[#F8F7F4]/50">
-                    <td className="py-2.5 text-[#2B2B2B]">
-                      {new Date(log.timestamp).toLocaleString()}
-                    </td>
-                    <td className="py-2.5 text-[#6B7280]">{log.ip || '127.0.0.1'}</td>
-                    <td className="py-2.5 text-[#6B7280] max-w-[200px] truncate" title={log.userAgent}>
-                      {log.userAgent || 'Browser'}
-                    </td>
-                    <td className="py-2.5">
-                      <span className="px-2 py-0.5 rounded-md bg-[#5B8C5A]/15 text-[#5B8C5A] text-[10px] font-bold">
-                        {log.status || 'Successful'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={[
+              { label: 'Timestamp' },
+              { label: 'IP Address' },
+              { label: 'Device / User Agent' },
+              { label: 'Status' },
+            ]}
+          >
+            {loginActivity.map((log, index) => (
+              <tr key={index} className="hover:bg-[#F8F5FB] font-mono">
+                <td className="px-4 py-3 text-[#17151D] whitespace-nowrap">
+                  {new Date(log.timestamp).toLocaleString()}
+                </td>
+                <td className="px-4 py-3 text-[#77727E]">{log.ip || '127.0.0.1'}</td>
+                <td className="px-4 py-3 text-[#77727E] max-w-[200px] truncate" title={log.userAgent}>
+                  {log.userAgent || 'Browser'}
+                </td>
+                <td className="px-4 py-3">
+                  <StatusBadge status="success">{log.status || 'Successful'}</StatusBadge>
+                </td>
+              </tr>
+            ))}
+          </DataTable>
         ) : (
-          <div className="p-6 bg-[#F8F7F4] rounded-xl text-center text-xs text-[#6B7280]">
+          <div className="p-6 bg-[#F8F5FB] rounded-xl text-center text-xs text-[#77727E]">
             No previous login records found.
           </div>
         )}
-      </div>
+      </GlassCard>
 
       {/* 5. Account Preferences */}
-      <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-        <div className="flex items-center space-x-2 text-[#2B2B2B] font-bold text-sm border-b border-[#E5E7EB] pb-3">
-          <Bell className="w-4 h-4 text-[#8E9A7D]" />
-          <span>Notification & Communication Preferences</span>
-        </div>
+      <GlassCard className="space-y-4">
+        <SectionHeader
+          icon={Bell}
+          title="Notification & Communication Preferences"
+          action={savingPreferences && <Loader2 className="w-4 h-4 animate-spin text-[#C77C9B]" />}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           {[
@@ -604,21 +550,21 @@ export default function ProfilePage() {
             <div
               key={key}
               onClick={() => handleTogglePreference(key)}
-              className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start justify-between ${
+              className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
                 preferences[key]
-                  ? 'bg-[#8E9A7D]/10 border-[#8E9A7D]/40'
-                  : 'bg-[#F8F7F4] border-[#E5E7EB] opacity-70'
+                  ? 'bg-[#F0EAF4]/75 border-[#C77C9B]/50'
+                  : 'bg-[#F8F5FB] border-[#DED9E3] opacity-75'
               }`}
             >
               <div>
-                <p className="font-semibold text-[#2B2B2B]">{title}</p>
-                <p className="text-[11px] text-[#6B7280] mt-0.5">{desc}</p>
+                <p className="font-display font-semibold text-[#17151D]">{title}</p>
+                <p className="text-[11px] text-[#77727E] mt-0.5">{desc}</p>
               </div>
               <div
-                className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors ${
+                className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
                   preferences[key]
-                    ? 'bg-[#8E9A7D] text-white border-[#8E9A7D]'
-                    : 'bg-white border-[#E5E7EB]'
+                    ? 'bg-[#C77C9B] text-white border-[#C77C9B]'
+                    : 'bg-white border-[#DED9E3]'
                 }`}
               >
                 {preferences[key] && <Check className="w-3.5 h-3.5" />}
@@ -626,86 +572,87 @@ export default function ProfilePage() {
             </div>
           ))}
         </div>
-      </div>
+      </GlassCard>
 
       {/* 6. Danger Zone */}
-      <div className="p-6 rounded-2xl bg-white border border-[#D96C6C]/30 shadow-xs space-y-4">
-        <div className="flex items-center space-x-2 text-[#D96C6C] font-bold text-sm border-b border-[#D96C6C]/20 pb-3">
+      <GlassCard className="border-[#F2BDC4] space-y-4">
+        <div className="flex items-center space-x-2 text-[#C53F52] font-display font-semibold text-sm border-b border-[#F2BDC4] pb-3">
           <ShieldAlert className="w-4 h-4" />
           <span>Danger Zone</span>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h4 className="text-xs font-bold text-[#2B2B2B]">Permanent Account Deletion</h4>
-            <p className="text-[11px] text-[#6B7280] mt-0.5">
+            <h4 className="text-xs font-semibold text-[#17151D]">Permanent Account Deletion</h4>
+            <p className="text-[11px] text-[#77727E] mt-0.5">
               Permanently delete your user profile and associated account credentials. This action cannot be undone.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => setIsDeleteModalOpen(true)}
-            className="px-4 py-2 bg-[#D96C6C] hover:bg-[#C25858] text-white text-xs font-semibold rounded-xl transition-colors flex items-center space-x-1.5 self-start sm:self-auto shadow-xs"
+            className="px-4 py-2.5 bg-[#C53F52] hover:bg-[#AA3243] text-white text-xs font-semibold rounded-xl transition-colors flex items-center space-x-1.5 self-start sm:self-auto shadow-xs cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Delete Account</span>
           </button>
         </div>
-      </div>
+      </GlassCard>
 
-      {/* Delete Confirmation Modal */}
-      {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 border border-[#E5E7EB] shadow-lg">
-            <div className="flex items-center space-x-2 text-[#D96C6C] font-bold text-base">
-              <AlertTriangle className="w-5 h-5" />
-              <span>Confirm Permanent Account Deletion</span>
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setDeletePassword('');
+          setDeleteError(null);
+        }}
+        title="Confirm Permanent Account Deletion"
+        icon={AlertTriangle}
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-[#77727E] leading-relaxed">
+            Are you sure you want to delete your account? All profile data will be permanently removed. Enter your password to proceed:
+          </p>
+
+          {deleteError && (
+            <div className="p-3 bg-[#FCEEEF] border border-[#F2BDC4] rounded-xl text-[#C53F52] text-xs">
+              {deleteError}
             </div>
+          )}
 
-            <p className="text-xs text-[#6B7280] leading-relaxed">
-              Are you sure you want to delete your account? All analyst profile data will be permanently removed. Enter your password to proceed:
-            </p>
+          <form onSubmit={handleDeleteAccount} className="space-y-4">
+            <input
+              type="password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              placeholder="Confirm password"
+              className="w-full px-3.5 py-2.5 tg-input text-xs font-mono"
+            />
 
-            {deleteError && (
-              <div className="p-3 bg-[#D96C6C]/10 border border-[#D96C6C]/30 rounded-xl text-[#D96C6C] text-xs">
-                {deleteError}
-              </div>
-            )}
-
-            <form onSubmit={handleDeleteAccount} className="space-y-4">
-              <input
-                type="password"
-                value={deletePassword}
-                onChange={(e) => setDeletePassword(e.target.value)}
-                placeholder="Confirm password"
-                className="w-full px-3.5 py-2 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] font-mono focus:outline-none focus:border-[#D96C6C]"
-              />
-
-              <div className="flex items-center justify-end space-x-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsDeleteModalOpen(false);
-                    setDeletePassword('');
-                    setDeleteError(null);
-                  }}
-                  className="px-4 py-2 bg-[#F8F7F4] hover:bg-[#E5E7EB] text-[#2B2B2B] text-xs font-semibold rounded-xl border border-[#E5E7EB]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={deletingAccount}
-                  className="px-4 py-2 bg-[#D96C6C] hover:bg-[#C25858] disabled:opacity-50 text-white text-xs font-semibold rounded-xl flex items-center space-x-1.5 shadow-xs"
-                >
-                  {deletingAccount && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Confirm Delete</span>
-                </button>
-              </div>
-            </form>
-          </div>
+            <div className="flex items-center justify-end space-x-2 pt-2">
+              <OutlineButton
+                size="sm"
+                onClick={() => {
+                  setIsDeleteModalOpen(false);
+                  setDeletePassword('');
+                  setDeleteError(null);
+                }}
+              >
+                Cancel
+              </OutlineButton>
+              <button
+                type="submit"
+                disabled={deletingAccount}
+                className="px-4 py-2 bg-[#C53F52] hover:bg-[#AA3243] disabled:opacity-50 text-white text-xs font-semibold rounded-xl flex items-center space-x-1.5 cursor-pointer"
+              >
+                {deletingAccount && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Confirm Delete</span>
+              </button>
+            </div>
+          </form>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

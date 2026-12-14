@@ -6,7 +6,6 @@ import {
   Type,
   Search,
   Cpu,
-  Smile,
   AlertTriangle,
   CheckCircle,
   ChevronDown,
@@ -14,8 +13,16 @@ import {
   Info,
   Loader2,
   ShieldAlert,
-  FileCheck,
 } from 'lucide-react';
+import {
+  PageHeader,
+  GlassCard,
+  StatCard,
+  SectionHeader,
+  GradientButton,
+  RiskBadge,
+  TrustScoreCard,
+} from '../components/ui';
 
 export default function TextPage() {
   const { showToast } = useErrorLogs();
@@ -55,7 +62,6 @@ export default function TextPage() {
   const aiAssessment = analysisResult?.aiGenerationAssessment || {};
   const socialEngAss = analysisResult?.socialEngineeringAssessment || {};
   const sent = analysisResult?.sentiment || {};
-  const fakeNews = analysisResult?.fakeNewsDetection || {};
   const riskAssessment = analysisResult?.riskAssessment || {};
   const signalsList = Array.isArray(analysisResult?.signals) ? analysisResult.signals : [];
 
@@ -64,30 +70,30 @@ export default function TextPage() {
   const aiLikelihood = Math.round((aiAssessment.likelihood || 0.05) * 100);
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-[#2B2B2B] tracking-tight">Text Authenticity & Social Engineering Scanner</h1>
-        <p className="text-xs text-[#6B7280] mt-1">
-          Evaluate text content for AI-generation likelihood (burstiness & entropy heuristics), social engineering threats, sentiment, and clickbait patterns.
-        </p>
-      </div>
+    <div className="space-y-8 max-w-5xl mx-auto pb-8">
+      <PageHeader
+        eyebrow="NLP Provenance Engine"
+        icon={Type}
+        title="Text Authenticity & Social Engineering Scanner"
+        description="Evaluate text content for AI-generation likelihood (burstiness & entropy heuristics), social engineering threats, sentiment, and clickbait patterns."
+      />
 
-      <div className="p-8 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
+      <GlassCard className="space-y-4">
         <form onSubmit={handleAnalyze} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-[#6B7280]">Target Text Content</label>
+            <label className="text-xs font-semibold text-[#5C5470]">Target Text Content</label>
             <textarea
               rows={5}
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste article, email, or message text to analyze..."
-              className="w-full mt-1.5 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl p-3.5 text-xs text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D] font-mono"
+              className="w-full mt-1.5 tg-input p-3.5 text-xs font-mono"
               required
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[#6B7280]">
+            <label className="text-xs font-semibold text-[#5C5470]">
               Optional Benchmark Text (For Cosine Vector Similarity Comparison)
             </label>
             <textarea
@@ -95,20 +101,16 @@ export default function TextPage() {
               value={benchmarkText}
               onChange={(e) => setBenchmarkText(e.target.value)}
               placeholder="Paste reference text passage to compare similarity against..."
-              className="w-full mt-1.5 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl p-3 text-xs text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D] font-mono"
+              className="w-full mt-1.5 tg-input p-3 text-xs font-mono"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading || !text.trim()}
-            className="w-full py-3.5 bg-[#8E9A7D] hover:bg-[#7F8F73] disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center space-x-2 shadow-xs"
-          >
+          <GradientButton type="submit" disabled={loading || !text.trim()} size="lg" className="w-full">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4 stroke-[1.75]" />}
             <span>{loading ? 'Analyzing Perplexity & Burstiness...' : 'Run Text Analysis Engine'}</span>
-          </button>
+          </GradientButton>
         </form>
-      </div>
+      </GlassCard>
 
       {loading && (
         <AnalysisLoader
@@ -119,142 +121,143 @@ export default function TextPage() {
 
       {!loading && analysisResult && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">Overall Trust Score</span>
-              <p className="text-2xl font-black text-[#5B8C5A] mt-1">{score} / 100</p>
-            </div>
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">AI-Generation Likelihood</span>
-              <p className="text-2xl font-black text-[#D96C6C] mt-1 flex items-center space-x-1">
-                <Cpu className="w-5 h-5 stroke-[1.75]" />
-                <span>{aiLikelihood}%</span>
-              </p>
-            </div>
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">Social Engineering Risk</span>
-              <p className="text-sm font-bold text-[#7F8F73] uppercase mt-1">{socialEngAss.classification || 'LOW'}</p>
-            </div>
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">Risk Assessment</span>
-              <p className="text-xs font-bold text-[#D9A441] uppercase mt-1">{riskLevel} RISK</p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <TrustScoreCard
+              className="lg:col-span-5"
+              title="Overall Trust Score"
+              score={score}
+              riskLevel={riskLevel}
+              subtitle="Combined NLP authenticity, burstiness, and social engineering evaluation."
+            />
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <StatCard
+                label="AI Likelihood"
+                value={`${aiLikelihood}%`}
+                subtitle="Entropy & burstiness"
+                icon={Cpu}
+                tone={aiLikelihood >= 50 ? 'danger' : aiLikelihood >= 30 ? 'warning' : 'success'}
+              />
+              <StatCard
+                label="Social Engineering"
+                value={socialEngAss.classification || 'LOW'}
+                subtitle="Manipulation tier"
+                tone={socialEngAss.classification === 'HIGH' ? 'danger' : 'neutral'}
+              />
+              <StatCard
+                label="Risk Assessment"
+                value={riskLevel}
+                subtitle="Overall tier"
+                tone={riskLevel === 'CRITICAL' || riskLevel === 'HIGH' ? 'danger' : riskLevel === 'MEDIUM' ? 'warning' : 'success'}
+              />
             </div>
           </div>
 
-          {/* AUTHENTICITY ASSESSMENT CARD */}
-          <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-xl bg-[#8E9A7D]/15 text-[#7F8F73]">
-                  <Cpu className="w-5 h-5 stroke-[1.75]" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#2B2B2B]">TEXT AUTHENTICITY ASSESSMENT</h3>
-                  <p className="text-xs text-[#6B7280]">Perplexity entropy, sentence burstiness variance, and explicit self-disclosures</p>
-                </div>
-              </div>
-
-              <span className="px-3 py-1 rounded-full bg-[#D96C6C]/15 text-[#D96C6C] font-mono text-xs font-bold uppercase border border-[#D96C6C]/30">
-                CLASSIFICATION: {aiAssessment.classification || 'LOW'}
-              </span>
-            </div>
+          <GlassCard className="space-y-6">
+            <SectionHeader
+              icon={Cpu}
+              title="Text Authenticity Assessment"
+              subtitle="Perplexity entropy, sentence burstiness variance, and explicit self-disclosures"
+              action={<RiskBadge level={aiAssessment.classification || 'LOW'} label={`CLASSIFICATION: ${aiAssessment.classification || 'LOW'}`} />}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-              <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#9CA3AF]">AI Likelihood</span>
-                <p className="text-2xl font-black text-[#D96C6C]">{aiLikelihood}%</p>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">AI Likelihood</span>
+                <p className="font-display text-2xl font-semibold text-[#C53F52]">{aiLikelihood}%</p>
               </div>
-              <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#9CA3AF]">Burstiness Variance</span>
-                <p className="text-2xl font-bold text-[#7F8F73]">{aiAssessment.burstinessScore ?? 65.0}</p>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">Burstiness Variance</span>
+                <p className="font-display text-2xl font-semibold text-[#17151D]">{aiAssessment.burstinessScore ?? 65.0}</p>
               </div>
-              <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#9CA3AF]">Sentiment</span>
-                <p className="text-xs font-bold text-[#2B2B2B] capitalize pt-1">{sent.sentiment || 'neutral'} ({sent.compoundScore ?? 0})</p>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">Sentiment</span>
+                <p className="text-xs font-semibold text-[#17151D] capitalize pt-1">
+                  {sent.sentiment || 'neutral'} ({sent.compoundScore ?? 0})
+                </p>
               </div>
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-xs font-bold text-[#2B2B2B] uppercase tracking-wider">Detected Signals & Evidence</h4>
+              <h4 className="text-[10px] font-mono font-semibold text-[#77727E] uppercase tracking-[0.14em]">
+                Detected Signals &amp; Evidence
+              </h4>
               <div className="space-y-2 text-xs">
                 {signalsList.map((sig, idx) => (
-                  <div key={idx} className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-2.5">
-                    <CheckCircle className="w-4 h-4 text-[#8E9A7D] flex-shrink-0 mt-0.5" />
-                    <span className="text-[#6B7280]">{typeof sig === 'string' ? sig : sig.description}</span>
+                  <div key={idx} className="p-3.5 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-start space-x-2.5">
+                    <CheckCircle className="w-4 h-4 text-[#C77C9B] shrink-0 mt-0.5" />
+                    <span className="text-[#17151D]">{typeof sig === 'string' ? sig : sig.description}</span>
                   </div>
                 ))}
                 {signalsList.length === 0 && (
-                  <p className="text-xs text-[#5B8C5A] p-3 bg-[#F8F7F4] rounded-xl">✓ Text exhibits natural human structural complexity.</p>
+                  <p className="text-xs text-[#2E7D5B] p-3.5 bg-[#EBF7F1] border border-[#BBE5D0] rounded-xl">
+                    Text exhibits natural human structural complexity.
+                  </p>
                 )}
               </div>
             </div>
 
-            <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-3 text-xs text-[#6B7280]">
-              <Info className="w-5 h-5 text-[#8E9A7D] flex-shrink-0 mt-0.5" />
+            <div className="p-4 bg-[#F0EAF4]/70 rounded-2xl border border-[#DED9E3] flex items-start space-x-3 text-xs text-[#5C5470]">
+              <Info className="w-4 h-4 text-[#C77C9B] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-[#2B2B2B]">DETECTION ≠ DANGER:</strong>
-                <p className="mt-0.5">AI-generated text or formal business prose is not inherently malicious. Verify factual accuracy before relying on this text for high-impact decisions.</p>
+                <strong className="text-[#17151D]">DETECTION ≠ DANGER:</strong>
+                <p className="mt-0.5 leading-relaxed">
+                  AI-generated text or formal business prose is not inherently malicious. Verify factual accuracy before relying on this text for high-impact decisions.
+                </p>
               </div>
             </div>
-          </div>
+          </GlassCard>
 
-          {/* SECURITY RISK ASSESSMENT CARD */}
-          <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-6">
-            <div className="flex justify-between items-center border-b border-[#E5E7EB] pb-4">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-xl bg-[#5B8C5A]/15 text-[#5B8C5A]">
-                  <ShieldAlert className="w-5 h-5 stroke-[1.75]" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#2B2B2B]">TEXT SECURITY RISK ASSESSMENT</h3>
-                  <p className="text-xs text-[#6B7280]">Independent security evaluation based on social engineering threats & credential harvesting</p>
-                </div>
-              </div>
-
-              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-[#5B8C5A]/15 text-[#5B8C5A] border border-[#5B8C5A]/30">
-                {riskLevel} RISK LEVEL
-              </span>
-            </div>
+          <GlassCard className="space-y-6">
+            <SectionHeader
+              icon={ShieldAlert}
+              title="Text Security Risk Assessment"
+              subtitle="Independent security evaluation based on social engineering threats & credential harvesting"
+              action={<RiskBadge level={riskLevel} label={`${riskLevel} RISK`} />}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-[#2B2B2B] uppercase tracking-wider">Risk Factors & Evaluation Reasons</h4>
+              <div className="space-y-2.5">
+                <h4 className="text-[10px] font-mono font-semibold text-[#77727E] uppercase tracking-[0.14em]">
+                  Risk Factors &amp; Reasons
+                </h4>
                 {riskAssessment.reasons?.map((reason, idx) => (
-                  <div key={idx} className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-2.5">
-                    <AlertTriangle className="w-4 h-4 text-[#D9A441] flex-shrink-0 mt-0.5" />
-                    <span className="text-[#6B7280]">{reason}</span>
+                  <div key={idx} className="p-3.5 bg-[#FEF6E8] rounded-xl border border-[#F3D6A4] flex items-start space-x-2.5">
+                    <AlertTriangle className="w-4 h-4 text-[#B87514] shrink-0 mt-0.5" />
+                    <span className="text-[#17151D]">{reason}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-[#2B2B2B] uppercase tracking-wider">Recommendations</h4>
+              <div className="space-y-2.5">
+                <h4 className="text-[10px] font-mono font-semibold text-[#77727E] uppercase tracking-[0.14em]">
+                  Recommendations
+                </h4>
                 {riskAssessment.recommendations?.map((rec, idx) => (
-                  <div key={idx} className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-2.5">
-                    <CheckCircle className="w-4 h-4 text-[#5B8C5A] flex-shrink-0 mt-0.5" />
-                    <span className="text-[#6B7280]">{rec}</span>
+                  <div key={idx} className="p-3.5 bg-[#EBF7F1] rounded-xl border border-[#BBE5D0] flex items-start space-x-2.5">
+                    <CheckCircle className="w-4 h-4 text-[#2E7D5B] shrink-0 mt-0.5" />
+                    <span className="text-[#17151D]">{rec}</span>
                   </div>
                 ))}
               </div>
             </div>
-          </div>
+          </GlassCard>
 
-          {/* Technical JSON Collapsible */}
-          <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-4">
+          <GlassCard className="space-y-4">
             <button
+              type="button"
               onClick={() => setShowRawJson(!showRawJson)}
-              className="w-full flex items-center justify-between text-xs font-bold text-[#2B2B2B] hover:text-[#7F8F73] transition-colors"
+              className="w-full flex items-center justify-between text-xs font-display font-semibold text-[#17151D] hover:text-[#C77C9B] transition-colors cursor-pointer"
             >
               <span>Technical Data / Raw JSON</span>
               {showRawJson ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
 
             {showRawJson && (
-              <pre className="p-4 bg-[#F8F7F4] rounded-xl text-xs font-mono text-[#7F8F73] border border-[#E5E7EB] overflow-x-auto max-h-96">
+              <pre className="p-4 bg-[#F8F5FB] rounded-xl text-xs font-mono text-[#17151D] border border-[#DED9E3] overflow-x-auto max-h-96">
                 {JSON.stringify(analysisResult, null, 2)}
               </pre>
             )}
-          </div>
+          </GlassCard>
         </div>
       )}
     </div>

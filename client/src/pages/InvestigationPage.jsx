@@ -1,25 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useErrorLogs } from '../context/ErrorLogContext';
-import { motion } from 'framer-motion';
 import AnalysisLoader from '../components/common/AnalysisLoader';
+import {
+  PageHeader,
+  GlassCard,
+  StatCard,
+  SectionHeader,
+  GradientButton,
+  OutlineButton,
+  RiskBadge,
+} from '../components/ui';
 import {
   Share2,
   Search,
   AlertTriangle,
-  CheckCircle,
-  ShieldAlert,
-  Shield,
-  Layers,
-  Cpu,
   RotateCcw,
   Sparkles,
-  Zap,
-  Users,
-  Smartphone,
-  Globe,
-  DollarSign,
-  ArrowRight,
+  ZoomIn,
+  ZoomOut,
+  Move,
 } from 'lucide-react';
 
 export default function InvestigationPage() {
@@ -28,6 +28,10 @@ export default function InvestigationPage() {
   const [loading, setLoading] = useState(false);
   const [investigationData, setInvestigationData] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOrigin, setDragOrigin] = useState({ x: 0, y: 0 });
 
   const fetchInvestigation = async (entityId) => {
     const targetId = entityId || searchEntity;
@@ -38,6 +42,7 @@ export default function InvestigationPage() {
       const res = await api.get(`/graph/investigate/${encodeURIComponent(targetId.trim())}?depth=2`);
       if (res.data?.success) {
         setInvestigationData(res.data.data);
+        setSelectedNode(null);
         showToast(`Graph investigation completed for ${targetId}!`, 'success');
       }
     } catch (err) {
@@ -63,7 +68,6 @@ export default function InvestigationPage() {
   };
 
   useEffect(() => {
-    // Seed initial demo graph and investigate Alice on mount
     handleSeedDemo();
   }, []);
 
@@ -74,16 +78,13 @@ export default function InvestigationPage() {
 
   const features = investigationData?.features || {};
   const explanations = investigationData?.explanations || [];
-  const signals = investigationData?.topGraphSignals || [];
   const topology = investigationData?.topology || { nodes: [], edges: [] };
   const graphRisk = investigationData?.graphRiskScore || 0;
   const graphLevel = investigationData?.graphRiskLevel || 'LOW';
 
-  // Compute clean positioned SVG topology for visualizer
   const nodes = topology.nodes || [];
   const edges = topology.edges || [];
 
-  // Group nodes by entityType to create clean tiered hierarchical visualizer
   const entityNodes = nodes.filter((n) => n.entityType === 'customer' || n.entityType === 'user');
   const deviceNodes = nodes.filter((n) => n.entityType === 'device');
   const ipNodes = nodes.filter((n) => n.entityType === 'ip');
@@ -106,66 +107,70 @@ export default function InvestigationPage() {
     });
   };
 
-  placeRow(entityNodes, 60, 100, 150);
-  placeRow(deviceNodes, 140, 80, 160);
-  placeRow(ipNodes, 140, 320, 160);
-  placeRow(txNodes, 220, 100, 150);
-  placeRow(merchantNodes, 220, 320, 150);
-  placeRow(otherNodes, 140, 200, 120);
+  placeRow(entityNodes, 65, 110, 145);
+  placeRow(deviceNodes, 150, 90, 160);
+  placeRow(ipNodes, 150, 330, 160);
+  placeRow(txNodes, 235, 110, 145);
+  placeRow(merchantNodes, 235, 330, 145);
+  placeRow(otherNodes, 150, 210, 120);
 
   const getNodeColor = (node) => {
-    if (node.riskCategory === 'critical' || node.riskScore >= 75) return '#D96C6C';
-    if (node.riskCategory === 'high' || node.riskScore >= 50) return '#D9A441';
-    if (node.nodeId === investigationData?.entityId) return '#8E9A7D';
-    return '#5B8C5A';
+    if (node.riskCategory === 'critical' || node.riskScore >= 75) return '#C53F52';
+    if (node.riskCategory === 'high' || node.riskScore >= 50) return '#B87514';
+    if (node.nodeId === investigationData?.entityId) return '#C77C9B';
+    return '#2E7D5B';
   };
 
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    setDragOrigin({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    setPan({ x: e.clientX - dragOrigin.x, y: e.clientY - dragOrigin.y });
+  };
+
+  const handleMouseUp = () => setIsDragging(false);
+
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      {/* Header & Quick Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#2B2B2B] tracking-tight">Graph Abuse Ring & Collusion Inspector</h1>
-          <p className="text-xs text-[#6B7280] mt-1">
-            Topological investigation of multi-account collusion, shared device hubs, IP farms, and circular transfer rings.
-          </p>
-        </div>
+    <div className="space-y-8 max-w-7xl mx-auto pb-8">
+      <PageHeader
+        eyebrow="Forensic Topology Workstation"
+        icon={Share2}
+        title="Graph Abuse Ring & Collusion Inspector"
+        description="Topological investigation of multi-account collusion, shared device hubs, IP farms, and circular transfer rings."
+        actions={
+          <OutlineButton onClick={handleSeedDemo}>
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Re-Seed Synthetic Abuse Ring</span>
+          </OutlineButton>
+        }
+      />
 
-        <button
-          onClick={handleSeedDemo}
-          className="px-4 py-2 bg-[#F8F7F4] hover:bg-[#8E9A7D] hover:text-white border border-[#E5E7EB] rounded-xl text-xs font-semibold transition-all flex items-center space-x-2"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Re-Seed Synthetic Abuse Ring</span>
-        </button>
-      </div>
-
-      {/* Search & Cluster Selector */}
-      <div className="p-6 bg-white rounded-2xl border border-[#E5E7EB] shadow-xs space-y-4">
+      {/* Investigation Control Panel */}
+      <GlassCard className="space-y-4">
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] w-4 h-4 stroke-[1.5]" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#77727E] w-4 h-4 stroke-[1.75]" />
             <input
               type="text"
               value={searchEntity}
               onChange={(e) => setSearchEntity(e.target.value)}
               placeholder="Search Entity ID (e.g. cust_sybil_alice, dev_bot_hub_99)..."
-              className="w-full pl-11 pr-4 py-3 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs font-mono text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D]"
+              className="w-full pl-11 pr-4 py-3 tg-input text-xs font-mono"
             />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-6 py-3 bg-[#8E9A7D] hover:bg-[#7F8F73] disabled:opacity-50 text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center space-x-2"
-          >
+          <GradientButton type="submit" disabled={loading}>
             <Share2 className="w-4 h-4" />
             <span>{loading ? 'Traversing Graph...' : 'Investigate Subgraph'}</span>
-          </button>
+          </GradientButton>
         </form>
 
-        {/* Quick Demo Pre-selected Entities */}
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E5E7EB] text-xs">
-          <span className="text-[#9CA3AF] font-semibold flex items-center pr-2">Quick Entities:</span>
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#DED9E3] text-xs">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#77727E] font-semibold pr-1">
+            Quick Entities:
+          </span>
           {[
             { id: 'cust_sybil_alice', label: 'Alice (Collusion Ring Lead)', type: 'alert' },
             { id: 'cust_sybil_bob', label: 'Bob (Sybil Node 2)', type: 'alert' },
@@ -173,20 +178,28 @@ export default function InvestigationPage() {
             { id: 'cust_legit_sarah', label: 'Sarah Jenkins (Clean Entity)', type: 'clean' },
           ].map((item) => (
             <button
+              type="button"
               key={item.id}
-              onClick={() => { setSearchEntity(item.id); fetchInvestigation(item.id); }}
-              className={`px-3 py-1 rounded-lg border text-xs transition-colors flex items-center space-x-1.5 ${
+              onClick={() => {
+                setSearchEntity(item.id);
+                fetchInvestigation(item.id);
+              }}
+              className={`px-3 py-1.5 rounded-xl border text-xs transition-all flex items-center space-x-2 cursor-pointer ${
                 searchEntity === item.id
-                  ? 'bg-[#8E9A7D] text-white border-[#8E9A7D] font-bold'
-                  : 'bg-[#F8F7F4] border-[#E5E7EB] text-[#6B7280] hover:text-[#2B2B2B]'
+                  ? 'bg-[#17151D] text-white border-[#17151D] font-semibold shadow-xs'
+                  : 'bg-[#F8F5FB] border-[#DED9E3] text-[#5C5470] hover:text-[#17151D] hover:bg-white'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${item.type === 'alert' ? 'bg-[#D96C6C]' : item.type === 'hub' ? 'bg-[#D9A441]' : 'bg-[#5B8C5A]'}`} />
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  item.type === 'alert' ? 'bg-[#C53F52]' : item.type === 'hub' ? 'bg-[#B87514]' : 'bg-[#2E7D5B]'
+                }`}
+              />
               <span>{item.label}</span>
             </button>
           ))}
         </div>
-      </div>
+      </GlassCard>
 
       {loading && (
         <AnalysisLoader
@@ -198,175 +211,258 @@ export default function InvestigationPage() {
       {!loading && (
         <>
           {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
-          <span className="text-[11px] font-semibold text-[#9CA3AF] uppercase">Graph Risk Score</span>
-          <p className="text-3xl font-black text-[#D96C6C]">{graphRisk} / 100</p>
-          <span className={`text-[10px] font-bold uppercase ${graphLevel === 'CRITICAL' ? 'text-[#D96C6C]' : graphLevel === 'HIGH' ? 'text-[#D9A441]' : 'text-[#5B8C5A]'}`}>
-            {graphLevel} TOPOLOGICAL RISK
-          </span>
-        </div>
-
-        <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
-          <span className="text-[11px] font-semibold text-[#9CA3AF] uppercase">Shared Device Accounts</span>
-          <p className="text-3xl font-black text-[#2B2B2B]">{features.sharedDeviceCount || 0}</p>
-          <span className="text-[10px] text-[#6B7280]">Linked via hardware ID</span>
-        </div>
-
-        <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
-          <span className="text-[11px] font-semibold text-[#9CA3AF] uppercase">Shared IP Accounts</span>
-          <p className="text-3xl font-black text-[#2B2B2B]">{features.sharedIpCount || 0}</p>
-          <span className="text-[10px] text-[#6B7280]">Linked via subnet IP</span>
-        </div>
-
-        <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-1">
-          <span className="text-[11px] font-semibold text-[#9CA3AF] uppercase">Cluster Size</span>
-          <p className="text-3xl font-black text-[#7F8F73]">{features.clusterSize || 1}</p>
-          <span className="text-[10px] text-[#6B7280]">Connected component nodes</span>
-        </div>
-      </div>
-
-      {/* Visualizer & Explanations Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Interactive SVG Network Graph (2 Columns) */}
-        <div className="lg:col-span-2 p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-4">
-          <div className="flex justify-between items-center border-b border-[#E5E7EB] pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#2B2B2B] flex items-center space-x-2">
-                <Share2 className="w-4 h-4 text-[#8E9A7D]" />
-                <span>Multi-Entity Topological Network</span>
-              </h3>
-              <p className="text-xs text-[#6B7280]">Customer ↔ Device ↔ IP ↔ Transaction ↔ Merchant Relational Map</p>
-            </div>
-            <span className="text-xs font-mono text-[#6B7280]">{nodes.length} Nodes, {edges.length} Edges</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard
+              label="Graph Risk Score"
+              value={`${graphRisk} / 100`}
+              subtitle={`${graphLevel} TOPOLOGICAL RISK`}
+              tone={graphLevel === 'CRITICAL' || graphLevel === 'HIGH' ? 'danger' : 'success'}
+            />
+            <StatCard
+              label="Shared Device Accounts"
+              value={features.sharedDeviceCount || 0}
+              subtitle="Linked via hardware ID"
+              tone="neutral"
+            />
+            <StatCard
+              label="Shared IP Accounts"
+              value={features.sharedIpCount || 0}
+              subtitle="Linked via subnet IP"
+              tone="neutral"
+            />
+            <StatCard
+              label="Cluster Size"
+              value={features.clusterSize || 1}
+              subtitle="Connected component nodes"
+              tone="pink"
+            />
           </div>
 
-          <div className="relative overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F8F7F4] h-80 flex items-center justify-center">
-            <svg className="w-full h-full" viewBox="0 0 600 300">
-              {/* Edges */}
-              {edges.map((e, idx) => {
-                const s = positionedNodes.find((n) => n.id === e.source) || { x: 150, y: 100 };
-                const t = positionedNodes.find((n) => n.id === e.target) || { x: 350, y: 150 };
-                const isCycle = e.relationship === 'TRANSFERS_TO' || e.relationship?.includes('TRANSFER');
-                return (
-                  <g key={idx}>
-                    <line
-                      x1={s.x}
-                      y1={s.y}
-                      x2={t.x}
-                      y2={t.y}
-                      stroke={isCycle ? '#D96C6C' : '#CBD5E1'}
-                      strokeWidth={isCycle ? '2.5' : '1.5'}
-                      strokeDasharray={isCycle ? 'none' : '3 3'}
-                    />
-                    <text
-                      x={(s.x + t.x) / 2}
-                      y={(s.y + t.y) / 2 - 4}
-                      fill={isCycle ? '#D96C6C' : '#94A3B8'}
-                      fontSize="7"
-                      fontWeight={isCycle ? 'bold' : 'normal'}
-                      fontFamily="monospace"
-                      textAnchor="middle"
+          {/* Graph Canvas & Floating Investigation Panels */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Large Graph Visualization Canvas */}
+            <GlassCard className="lg:col-span-8 space-y-4">
+              <SectionHeader
+                icon={Share2}
+                title="Multi-Entity Topological Network"
+                subtitle="Customer ↔ Device ↔ IP ↔ Transaction ↔ Merchant Relational Map"
+                action={
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-mono text-[#77727E] hidden sm:inline">
+                      {nodes.length} Nodes • {edges.length} Edges
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.15).toFixed(2)))}
+                      className="p-2 rounded-xl bg-[#F8F5FB] hover:bg-[#F0EAF4] border border-[#DED9E3] text-[#17151D] cursor-pointer"
+                      title="Zoom In"
                     >
-                      {e.relationship}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Nodes */}
-              {positionedNodes.map((n) => {
-                const isTarget = n.id === investigationData?.entityId;
-                const isSelected = selectedNode?.nodeId === n.id || selectedNode?.id === n.id;
-                const color = getNodeColor(n);
-                return (
-                  <g
-                    key={n.id}
-                    onClick={() => setSelectedNode(n)}
-                    className="cursor-pointer group"
-                  >
-                    <circle
-                      cx={n.x}
-                      cy={n.y}
-                      r={isTarget ? "22" : isSelected ? "18" : "15"}
-                      fill="#FFFFFF"
-                      stroke={color}
-                      strokeWidth={isTarget || isSelected ? "3.5" : "2"}
-                    />
-                    <circle
-                      cx={n.x}
-                      cy={n.y}
-                      r="5"
-                      fill={color}
-                    />
-                    <text
-                      x={n.x}
-                      y={n.y + 26}
-                      fill="#2B2B2B"
-                      fontSize="8"
-                      fontWeight="bold"
-                      fontFamily="sans-serif"
-                      textAnchor="middle"
+                      <ZoomIn className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
+                      className="p-2 rounded-xl bg-[#F8F5FB] hover:bg-[#F0EAF4] border border-[#DED9E3] text-[#17151D] cursor-pointer"
+                      title="Zoom Out"
                     >
-                      {n.label?.substring(0, 16) || n.id}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-
-          {selectedNode && (
-            <div className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] text-xs font-mono flex justify-between items-center">
-              <div>
-                <strong className="text-[#2B2B2B]">{selectedNode.label || selectedNode.nodeId}</strong>
-                <span className="text-[#6B7280] block text-[11px]">Type: {selectedNode.entityType} | ID: {selectedNode.nodeId || selectedNode.id}</span>
-              </div>
-              <span className="text-[#D96C6C] font-bold">Risk Score: {selectedNode.riskScore || 15}%</span>
-            </div>
-          )}
-        </div>
-
-        {/* Human-Readable Explanations Panel */}
-        <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-4 flex flex-col justify-between">
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-[#2B2B2B] border-b border-[#E5E7EB] pb-3 flex items-center space-x-2">
-              <Sparkles className="w-4 h-4 text-[#8E9A7D]" />
-              <span>Evidence & Forensic Attribution</span>
-            </h3>
-
-            <div className="space-y-2.5">
-              {explanations.map((exp, idx) => (
-                <div key={idx} className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] text-xs space-y-1">
-                  <div className="flex items-start space-x-2">
-                    <AlertTriangle className="w-4 h-4 text-[#D9A441] flex-shrink-0 mt-0.5" />
-                    <span className="text-[#2B2B2B] font-medium leading-relaxed">{exp}</span>
+                      <ZoomOut className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setZoom(1);
+                        setPan({ x: 0, y: 0 });
+                        setSelectedNode(null);
+                      }}
+                      className="p-2 rounded-xl bg-[#F8F5FB] hover:bg-[#F0EAF4] border border-[#DED9E3] text-[#17151D] cursor-pointer"
+                      title="Reset View"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
+                }
+              />
 
-          {/* Connected Entities Summary */}
-          <div className="p-3.5 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-2 text-xs font-mono">
-            <span className="text-[10px] font-bold text-[#9CA3AF] uppercase">Related Farm Entities:</span>
-            <div className="flex flex-wrap gap-1">
-              {investigationData?.relatedAccounts?.map((acc, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => { setSearchEntity(acc); fetchInvestigation(acc); }}
-                  className="px-2 py-0.5 bg-white border border-[#E5E7EB] rounded text-[10px] hover:border-[#8E9A7D]"
+              <div
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                className={`relative overflow-hidden rounded-2xl border border-[#DED9E3] h-[380px] sm:h-[430px] flex items-center justify-center select-none ${
+                  isDragging ? 'cursor-grabbing' : 'cursor-grab'
+                }`}
+                style={{
+                  backgroundColor: '#F5EFFA',
+                  backgroundImage: 'radial-gradient(#C77C9B40 1px, transparent 1px)',
+                  backgroundSize: '20px 20px',
+                }}
+              >
+                {/* Canvas Legend Overlay */}
+                <div className="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#DED9E3] text-[10px] font-mono text-[#5C5470] flex items-center gap-3 pointer-events-none">
+                  <span className="flex items-center gap-1"><Move className="w-3 h-3" /> Drag to pan</span>
+                  <span>•</span>
+                  <span>Click node to inspect</span>
+                </div>
+
+                <svg
+                  className="w-full h-full"
+                  viewBox="0 0 600 300"
+                  style={{
+                    transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                    transformOrigin: 'center center',
+                    transition: isDragging ? 'none' : 'transform 0.18s ease-out',
+                  }}
                 >
-                  {acc}
-                </button>
-              ))}
-              {(!investigationData?.relatedAccounts || investigationData.relatedAccounts.length === 0) && (
-                <span className="text-[#6B7280] text-[11px]">Zero related accounts detected</span>
-              )}
-            </div>
+                  {/* Edges */}
+                  {edges.map((e, idx) => {
+                    const s = positionedNodes.find((n) => n.id === e.source) || { x: 150, y: 100 };
+                    const t = positionedNodes.find((n) => n.id === e.target) || { x: 350, y: 150 };
+                    const isCycle = e.relationship === 'TRANSFERS_TO' || e.relationship?.includes('TRANSFER');
+                    const isSelectedEdge =
+                      selectedNode &&
+                      ((selectedNode.nodeId || selectedNode.id) === e.source ||
+                        (selectedNode.nodeId || selectedNode.id) === e.target);
+
+                    return (
+                      <g key={idx}>
+                        <line
+                          x1={s.x}
+                          y1={s.y}
+                          x2={t.x}
+                          y2={t.y}
+                          stroke={isCycle || isSelectedEdge ? '#C77C9B' : '#17151D'}
+                          strokeOpacity={isCycle || isSelectedEdge ? 0.95 : 0.25}
+                          strokeWidth={isCycle || isSelectedEdge ? '2.5' : '1.5'}
+                          strokeDasharray={isCycle ? 'none' : '4 3'}
+                        />
+                        <text
+                          x={(s.x + t.x) / 2}
+                          y={(s.y + t.y) / 2 - 4}
+                          fill={isCycle || isSelectedEdge ? '#A55879' : '#77727E'}
+                          fontSize="7"
+                          fontWeight={isCycle || isSelectedEdge ? 'bold' : 'normal'}
+                          fontFamily="JetBrains Mono, monospace"
+                          textAnchor="middle"
+                        >
+                          {e.relationship}
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  {/* Nodes */}
+                  {positionedNodes.map((n) => {
+                    const isTarget = n.id === investigationData?.entityId;
+                    const isSelected = selectedNode?.nodeId === n.id || selectedNode?.id === n.id;
+                    const color = getNodeColor(n);
+                    return (
+                      <g
+                        key={n.id}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          setSelectedNode(n);
+                        }}
+                        className="cursor-pointer"
+                      >
+                        {(isSelected || isTarget) && (
+                          <circle
+                            cx={n.x}
+                            cy={n.y}
+                            r={isTarget ? '28' : '24'}
+                            fill="#C77C9B"
+                            fillOpacity="0.18"
+                          />
+                        )}
+                        <circle
+                          cx={n.x}
+                          cy={n.y}
+                          r={isTarget ? '20' : isSelected ? '18' : '15'}
+                          fill="#FFFFFF"
+                          stroke={isSelected ? '#C77C9B' : '#17151D'}
+                          strokeWidth={isTarget || isSelected ? '3' : '2'}
+                        />
+                        <circle cx={n.x} cy={n.y} r="5.5" fill={color} />
+                        <text
+                          x={n.x}
+                          y={n.y + 27}
+                          fill="#17151D"
+                          fontSize="8.5"
+                          fontWeight="600"
+                          fontFamily="Inter, sans-serif"
+                          textAnchor="middle"
+                        >
+                          {n.label?.substring(0, 18) || n.id}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                {/* Floating Selected Node Panel */}
+                {selectedNode && (
+                  <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 bg-white/95 backdrop-blur-xl rounded-2xl border border-[#DED9E3] p-3.5 shadow-lg text-xs font-mono flex justify-between items-center gap-3">
+                    <div className="min-w-0">
+                      <strong className="font-display text-[#17151D] block truncate">
+                        {selectedNode.label || selectedNode.nodeId}
+                      </strong>
+                      <span className="text-[#77727E] block text-[10px] truncate">
+                        Type: {selectedNode.entityType} | ID: {selectedNode.nodeId || selectedNode.id}
+                      </span>
+                    </div>
+                    <RiskBadge level={selectedNode.riskCategory || (selectedNode.riskScore >= 50 ? 'high' : 'low')} label={`Risk ${selectedNode.riskScore || 15}%`} />
+                  </div>
+                )}
+              </div>
+            </GlassCard>
+
+            {/* Right Investigation Intelligence Panel */}
+            <GlassCard className="lg:col-span-4 space-y-5">
+              <SectionHeader
+                icon={Sparkles}
+                title="Evidence & Attribution"
+                subtitle="Topological signals & connected cluster"
+              />
+
+              <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                {explanations.length > 0 ? (
+                  explanations.map((exp, idx) => (
+                    <div key={idx} className="p-3 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] text-xs flex items-start space-x-2.5">
+                      <AlertTriangle className="w-4 h-4 text-[#B87514] shrink-0 mt-0.5" />
+                      <span className="text-[#17151D] leading-relaxed">{exp}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-[#77727E] p-3 rounded-xl bg-[#F8F5FB] border border-[#DED9E3]">
+                    No anomalies flagged for this subgraph.
+                  </p>
+                )}
+              </div>
+
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-2.5 text-xs font-mono">
+                <span className="text-[10px] font-semibold text-[#77727E] uppercase tracking-wider block">
+                  Related Farm Entities
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {investigationData?.relatedAccounts?.map((acc, idx) => (
+                    <button
+                      type="button"
+                      key={idx}
+                      onClick={() => {
+                        setSearchEntity(acc);
+                        fetchInvestigation(acc);
+                      }}
+                      className="px-2.5 py-1 bg-white border border-[#DED9E3] rounded-lg text-[10px] text-[#17151D] hover:border-[#C77C9B] transition-colors cursor-pointer"
+                    >
+                      {acc}
+                    </button>
+                  ))}
+                  {(!investigationData?.relatedAccounts || investigationData.relatedAccounts.length === 0) && (
+                    <span className="text-[#77727E] text-[11px]">Zero related accounts detected</span>
+                  )}
+                </div>
+              </div>
+            </GlassCard>
           </div>
-        </div>
-      </div>
         </>
       )}
     </div>

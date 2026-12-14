@@ -1,50 +1,55 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Shield } from 'lucide-react';
+import { BrandLogo } from './ui';
 
 export default function LandingFooter() {
   return (
-    <footer className="bg-white border-t border-[#E5E7EB] text-[#6B7280] py-12 text-xs">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="bg-white/75 backdrop-blur-md border-t border-[#DED9E3] text-[#77727E] py-14 text-xs">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
         <div className="space-y-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-xl bg-[#8E9A7D] flex items-center justify-center text-white">
-              <Shield className="w-4 h-4 stroke-[1.75]" />
-            </div>
-            <span className="text-lg font-bold text-[#2B2B2B] tracking-tight">TrustGraph</span>
-          </div>
-          <p className="text-[#6B7280] leading-relaxed">
-            AI-powered digital trust and authenticity platform for enterprise risk evaluation, document forensics, and domain security verification.
+          <BrandLogo size="md" showTagline subtitle="Forensic Security" />
+          <p className="text-[#77727E] leading-relaxed">
+            AI-powered digital authenticity and risk intelligence platform for enterprise forensics, graph abuse inspection, and creator verification.
           </p>
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-[#2B2B2B] font-bold uppercase tracking-wider text-[11px]">Product Platform</h4>
+          <h4 className="font-mono text-[#17151D] font-semibold uppercase tracking-[0.16em] text-[10px]">
+            Forensic Modules
+          </h4>
           <ul className="space-y-2">
-            <li><NavLink to="/login" className="hover:text-[#2B2B2B] transition-colors">Document Analyzer</NavLink></li>
-            <li><NavLink to="/login" className="hover:text-[#2B2B2B] transition-colors">Image Forensics & ELA</NavLink></li>
-            <li><NavLink to="/login" className="hover:text-[#2B2B2B] transition-colors">Website Security Inspector</NavLink></li>
-            <li><NavLink to="/login" className="hover:text-[#2B2B2B] transition-colors">Text AI Detector</NavLink></li>
+            <li><NavLink to="/login" className="hover:text-[#17151D] transition-colors">Document PII &amp; Metadata</NavLink></li>
+            <li><NavLink to="/login" className="hover:text-[#17151D] transition-colors">Image Forensics &amp; ELA</NavLink></li>
+            <li><NavLink to="/login" className="hover:text-[#17151D] transition-colors">Website Security &amp; TLS</NavLink></li>
+            <li><NavLink to="/login" className="hover:text-[#17151D] transition-colors">Text AI &amp; Social Engineering</NavLink></li>
           </ul>
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-[#2B2B2B] font-bold uppercase tracking-wider text-[11px]">Security Architecture</h4>
+          <h4 className="font-mono text-[#17151D] font-semibold uppercase tracking-[0.16em] text-[10px]">
+            Security Guardrails
+          </h4>
           <ul className="space-y-2">
-            <li><span className="text-[#6B7280]">SHA-256 File Deduplication</span></li>
-            <li><span className="text-[#6B7280]">Explainable Attributions</span></li>
-            <li><span className="text-[#6B7280]">SSRF & Upload Guardrails</span></li>
+            <li>SHA-256 Artifact Deduplication</li>
+            <li>Explainable Feature Attribution</li>
+            <li>SSRF &amp; Upload Path Validation</li>
+            <li>Graph Abuse-Ring Detection</li>
           </ul>
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-[#2B2B2B] font-bold uppercase tracking-wider text-[11px]">Prototype Info</h4>
-          <p className="text-[#6B7280]">Multi-modal risk analysis prototype for security research and forensic verification.</p>
+          <h4 className="font-mono text-[#17151D] font-semibold uppercase tracking-[0.16em] text-[10px]">
+            Platform Architecture
+          </h4>
+          <p className="text-[#77727E] leading-relaxed">
+            Multi-modal forensic telemetry engineered with calibrated ML scoring, deterministic policy rules, and role-based access control.
+          </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 pt-8 mt-8 border-t border-[#E5E7EB] text-center text-[#9CA3AF]">
-        <p>© 2026 TrustGraph AI Inc. Natural Neutral Design System Architecture.</p>
+      <div className="max-w-7xl mx-auto px-6 pt-8 mt-10 border-t border-[#DED9E3] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-[#77727E]">
+        <p>© {new Date().getFullYear()} TrustGraph Security Intelligence.</p>
+        <p>Editorial Cybersecurity Interface</p>
       </div>
     </footer>
   );

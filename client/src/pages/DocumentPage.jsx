@@ -1,26 +1,32 @@
 import React, { useState } from 'react';
 import api from '../services/api';
 import { useErrorLogs } from '../context/ErrorLogContext';
-import { motion } from 'framer-motion';
 import {
   UploadCloud,
   FileText,
   Search,
-  ShieldCheck,
   AlertTriangle,
   CheckCircle,
   Key,
   ChevronDown,
   ChevronUp,
-  Lock,
-  Check,
-  Loader2,
   Cpu,
   Info,
   ShieldAlert,
   FileCheck,
 } from 'lucide-react';
 import AnalysisLoader from '../components/common/AnalysisLoader';
+import {
+  PageHeader,
+  GlassCard,
+  StatCard,
+  SectionHeader,
+  GradientButton,
+  RiskBadge,
+  StatusBadge,
+  UploadPanel,
+  TrustScoreCard,
+} from '../components/ui';
 
 export default function DocumentPage() {
   const { showToast } = useErrorLogs();
@@ -31,15 +37,6 @@ export default function DocumentPage() {
   const [fileSizeBytes, setFileSizeBytes] = useState(0);
   const [analysisResult, setAnalysisResult] = useState(null);
   const [showRawJson, setShowRawJson] = useState(false);
-
-  const stepsList = [
-    'File uploaded to server',
-    'Metadata & page structure extracted',
-    'Text content inspected',
-    'PII & secret key regex scanners running',
-    'AI-generation heuristics evaluated',
-    'Document risk & trust score computed',
-  ];
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -113,72 +110,57 @@ export default function DocumentPage() {
 
   const indicators = analysisResult?.trustIndicators || {};
   const sensitive = analysisResult?.sensitiveInfo || {};
-  const metadata = analysisResult?.metadata || {};
   const aiAssessment = analysisResult?.aiGenerationAssessment || {};
   const riskAssessment = analysisResult?.riskAssessment || {};
   const findingsList = Array.isArray(analysisResult?.findings) ? analysisResult.findings : [];
 
   const score = indicators.trustScore ?? analysisResult?.overallTrustScore ?? analysisResult?.trustScore ?? 85;
   const riskLevel = (riskAssessment.riskLevel || indicators.riskCategory || 'LOW').toUpperCase();
-  const pageCount = metadata.pageCount || 1;
 
   const aiLikelihood = Math.round((aiAssessment.likelihood ?? 0.05) * 100);
-  const aiConfidence = Math.round((aiAssessment.confidence ?? 0.70) * 100);
+  const aiConfidence = Math.round((aiAssessment.confidence ?? 0.7) * 100);
   const aiClassification = aiAssessment.classification || 'LOW';
   const aiSignals = Array.isArray(aiAssessment.signals) ? aiAssessment.signals : [];
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-[#2B2B2B] tracking-tight">AI Document Security & AI-Generation Analyzer</h1>
-        <p className="text-xs text-[#6B7280] mt-1">
-          Detect explicit AI disclosures, synthetic content declarations, PII data leaks, API keys, and independent document risk profiles.
-        </p>
-      </div>
+    <div className="space-y-8 max-w-6xl mx-auto pb-8">
+      <PageHeader
+        eyebrow="Forensic Document Scanner"
+        icon={FileText}
+        title="Document Security & AI-Generation Analyzer"
+        description="Detect explicit AI disclosures, synthetic content declarations, PII data leaks, API keys, and document risk profiles."
+      />
 
-      {/* Upload Box */}
-      <div className="p-8 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-6">
+      <GlassCard className="space-y-6">
         <form onSubmit={handleAnalyze} className="space-y-6">
-          <div
-            onDragOver={(e) => e.preventDefault()}
+          <UploadPanel
+            id="documentFileInput"
+            accept=".pdf,.docx,.txt"
+            onChange={handleFileChange}
             onDrop={handleDrop}
-            className="border-2 border-dashed border-[#E5E7EB] hover:border-[#8E9A7D] rounded-2xl p-10 text-center transition-all bg-[#F8F7F4] cursor-pointer group flex flex-col items-center justify-center space-y-3"
-          >
-            <input
-              type="file"
-              accept=".pdf,.docx,.txt"
-              onChange={handleFileChange}
-              className="hidden"
-              id="documentFileInput"
-            />
-            <label htmlFor="documentFileInput" className="cursor-pointer space-y-3 flex flex-col items-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#8E9A7D]/15 text-[#7F8F73] flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
-                <UploadCloud className="w-7 h-7 stroke-[1.75]" />
-              </div>
-              <div>
-                <span className="text-sm font-semibold text-[#2B2B2B] group-hover:text-[#7F8F73] transition-colors">
-                  {selectedFile ? selectedFile.name : 'Drag & drop document here, or click to browse'}
-                </span>
-                <p className="text-xs text-[#9CA3AF] mt-1">Supported Formats: PDF, DOCX, TXT (Max size 10MB)</p>
-              </div>
-            </label>
-          </div>
+            icon={UploadCloud}
+            title="Drag & drop document here, or click to browse"
+            subtitle="Supported Formats: PDF, DOCX, TXT (Max size 10MB)"
+            selectedLabel={selectedFile ? selectedFile.name : ''}
+          />
 
           {selectedFile && (
-            <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] text-xs space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] text-xs space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center space-x-3">
-                  <FileText className="text-[#8E9A7D] w-5 h-5 stroke-[1.75]" />
+                  <FileText className="text-[#C77C9B] w-5 h-5 stroke-[1.75]" />
                   <div>
-                    <p className="font-semibold text-[#2B2B2B]">{selectedFile.name}</p>
-                    <p className="text-[#6B7280]">{(fileSizeBytes / 1024).toFixed(1)} KB • {selectedFile.type || 'Document'}</p>
+                    <p className="font-semibold text-[#17151D]">{selectedFile.name}</p>
+                    <p className="text-[#77727E] font-mono">
+                      {(fileSizeBytes / 1024).toFixed(1)} KB • {selectedFile.type || 'Document'}
+                    </p>
                   </div>
                 </div>
-                <span className="text-[#5B8C5A] font-semibold">Ready for Analysis</span>
+                <StatusBadge status="success">Ready for Scan</StatusBadge>
               </div>
               {fileChecksum && (
-                <p className="text-[11px] font-mono text-[#9CA3AF]">
-                  SHA-256 Checksum: <strong className="text-[#2B2B2B]">{fileChecksum}</strong>
+                <p className="text-[11px] font-mono text-[#77727E] break-all">
+                  SHA-256 Checksum: <strong className="text-[#17151D]">{fileChecksum}</strong>
                 </p>
               )}
             </div>
@@ -187,277 +169,217 @@ export default function DocumentPage() {
           {loading && (
             <AnalysisLoader
               message="Analyzing Document Security & AI Generation..."
-              subMessage="TrustGraph is scanning text structures, PII secrets, and synthetic AI generation markers."
+              subMessage={`Pipeline stage ${scanStep}/6: Scanning text structures, PII secrets, and synthetic markers.`}
             />
           )}
 
-          <button
-            type="submit"
-            disabled={loading || !selectedFile}
-            className="w-full py-3.5 bg-[#8E9A7D] hover:bg-[#7F8F73] disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center space-x-2 shadow-xs"
-          >
+          <GradientButton type="submit" disabled={loading || !selectedFile} size="lg" className="w-full">
             <Search className="w-4 h-4 stroke-[1.75]" />
             <span>{loading ? 'Analyzing Document Security & AI Generation...' : 'Run Document Security Scan'}</span>
-          </button>
+          </GradientButton>
         </form>
-      </div>
+      </GlassCard>
 
-      {/* Analysis Results View */}
       {analysisResult && (
         <div className="space-y-8">
-          {/* Top KPI Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">Document Trust Score</span>
-              <p className="text-2xl font-black text-[#5B8C5A] mt-1">
-                {score} / 100
-              </p>
-            </div>
-
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">AI Generation Likelihood</span>
-              <p className="text-2xl font-black text-[#D96C6C] mt-1 flex items-center space-x-1">
-                <Cpu className="w-5 h-5 stroke-[1.75]" />
-                <span>{aiLikelihood}%</span>
-              </p>
-            </div>
-
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">PII Leaks Found</span>
-              <p className="text-2xl font-black text-[#7F8F73] mt-1">
-                {sensitive.totalLeaks ?? 0} Incidents
-              </p>
-            </div>
-
-            <div className="p-5 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-              <span className="text-xs text-[#6B7280]">Risk Assessment</span>
-              <p
-                className={`text-xs font-bold uppercase mt-1 ${
-                  riskLevel === 'CRITICAL' || riskLevel === 'HIGH'
-                    ? 'text-[#D96C6C]'
-                    : riskLevel === 'MEDIUM'
-                    ? 'text-[#D9A441]'
-                    : 'text-[#5B8C5A]'
-                }`}
-              >
-                {riskLevel} RISK
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <TrustScoreCard
+              className="lg:col-span-5"
+              title="Document Trust Score"
+              score={score}
+              riskLevel={riskLevel}
+              subtitle="Combined evaluation across PII exposure, metadata integrity, and AI signals."
+            />
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <StatCard
+                label="AI Likelihood"
+                value={`${aiLikelihood}%`}
+                subtitle={`Confidence ${aiConfidence}%`}
+                icon={Cpu}
+                tone={aiLikelihood >= 50 ? 'danger' : aiLikelihood >= 25 ? 'warning' : 'success'}
+              />
+              <StatCard
+                label="PII Leaks Found"
+                value={sensitive.totalLeaks ?? 0}
+                subtitle="Exposed secrets or PII"
+                icon={Key}
+                tone={(sensitive.totalLeaks ?? 0) > 0 ? 'danger' : 'success'}
+              />
+              <StatCard
+                label="Risk Assessment"
+                value={riskLevel}
+                subtitle="Security tier"
+                tone={riskLevel === 'CRITICAL' || riskLevel === 'HIGH' ? 'danger' : riskLevel === 'MEDIUM' ? 'warning' : 'success'}
+              />
             </div>
           </div>
 
-          {/* AI GENERATION ASSESSMENT CARD (Phase 13) */}
-          <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-xl bg-[#8E9A7D]/15 text-[#7F8F73]">
-                  <Cpu className="w-5 h-5 stroke-[1.75]" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#2B2B2B]">AI GENERATION ASSESSMENT</h3>
-                  <p className="text-xs text-[#6B7280]">Probabilistic evaluation of synthetic generation signals & self-disclosures</p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-3 text-xs font-mono">
-                <span className="px-3 py-1 rounded-full bg-[#D96C6C]/15 text-[#D96C6C] font-bold border border-[#D96C6C]/30 uppercase">
-                  CLASSIFICATION: {aiClassification}
-                </span>
-              </div>
-            </div>
+          {/* AI GENERATION ASSESSMENT */}
+          <GlassCard className="space-y-6">
+            <SectionHeader
+              icon={Cpu}
+              title="AI Generation Assessment"
+              subtitle="Probabilistic evaluation of synthetic generation signals & self-disclosures"
+              action={<RiskBadge level={aiClassification} label={`CLASSIFICATION: ${aiClassification}`} />}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-              <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#9CA3AF]">AI Likelihood</span>
-                <p className="text-2xl font-black text-[#D96C6C]">{aiLikelihood}%</p>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">AI Likelihood</span>
+                <p className="font-display text-2xl font-semibold text-[#C53F52]">{aiLikelihood}%</p>
               </div>
-              <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#9CA3AF]">Confidence Index</span>
-                <p className="text-2xl font-bold text-[#7F8F73]">{aiConfidence}%</p>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">Confidence Index</span>
+                <p className="font-display text-2xl font-semibold text-[#17151D]">{aiConfidence}%</p>
               </div>
-              <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#9CA3AF]">Detection Method</span>
-                <p className="text-xs font-bold text-[#2B2B2B] capitalize pt-1">{aiAssessment.method || 'Hybrid heuristic assessment'}</p>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">Detection Method</span>
+                <p className="text-xs font-semibold text-[#17151D] capitalize pt-1">
+                  {aiAssessment.method || 'Hybrid heuristic assessment'}
+                </p>
               </div>
             </div>
 
-            {/* Evidence List */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold text-[#2B2B2B] uppercase tracking-wider">Detected Signals & Evidence</h4>
+              <h4 className="text-[10px] font-mono font-semibold text-[#77727E] uppercase tracking-[0.14em]">
+                Detected Signals &amp; Evidence
+              </h4>
               <div className="space-y-2 text-xs">
                 {aiSignals.map((sig, idx) => (
-                  <div key={idx} className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-3">
-                    <CheckCircle className="w-4 h-4 text-[#8E9A7D] flex-shrink-0 mt-0.5" />
+                  <div key={idx} className="p-3.5 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] flex items-start space-x-3">
+                    <CheckCircle className="w-4 h-4 text-[#C77C9B] shrink-0 mt-0.5" />
                     <div>
-                      <strong className="text-[#2B2B2B] capitalize">{sig.type.replace(/_/g, ' ')}:</strong>{' '}
-                      <span className="text-[#6B7280]">{sig.description}</span>
-                      {sig.evidence && <p className="text-[11px] font-mono text-[#7F8F73] mt-0.5">{sig.evidence}</p>}
+                      <strong className="text-[#17151D] capitalize">{sig.type.replace(/_/g, ' ')}:</strong>{' '}
+                      <span className="text-[#77727E]">{sig.description}</span>
+                      {sig.evidence && <p className="text-[11px] font-mono text-[#5C5470] mt-0.5">{sig.evidence}</p>}
                     </div>
                   </div>
                 ))}
                 {aiSignals.length === 0 && (
-                  <p className="text-xs text-[#5B8C5A] p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB]">
-                    ✓ Zero explicit AI disclosures or synthetic declarations found.
+                  <p className="text-xs text-[#2E7D5B] p-3.5 bg-[#EBF7F1] rounded-xl border border-[#BBE5D0]">
+                    Zero explicit AI disclosures or synthetic declarations found.
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Callout Notice */}
-            <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-3 text-xs text-[#6B7280]">
-              <Info className="w-5 h-5 text-[#8E9A7D] flex-shrink-0 mt-0.5" />
+            <div className="p-4 bg-[#F0EAF4]/70 rounded-2xl border border-[#DED9E3] flex items-start space-x-3 text-xs text-[#5C5470]">
+              <Info className="w-4 h-4 text-[#C77C9B] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-[#2B2B2B]">IMPORTANT SECURITY PRINCIPLE:</strong>
-                <p className="mt-0.5">
-                  AI-generated content is not inherently malicious or dangerous. Verify the source and factual accuracy before relying on this document for important operational, financial, or security decisions.
+                <strong className="text-[#17151D]">IMPORTANT SECURITY PRINCIPLE:</strong>
+                <p className="mt-0.5 leading-relaxed">
+                  AI-generated content is not inherently malicious or dangerous. Verify the source and factual accuracy before relying on this document for operational, financial, or security decisions.
                 </p>
               </div>
             </div>
-          </div>
+          </GlassCard>
 
-          {/* DOCUMENT RISK ASSESSMENT CARD (Phase 14) */}
-          <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-6">
-            <div className="flex justify-between items-center border-b border-[#E5E7EB] pb-4">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-xl bg-[#5B8C5A]/15 text-[#5B8C5A]">
-                  <ShieldAlert className="w-5 h-5 stroke-[1.75]" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#2B2B2B]">DOCUMENT RISK ASSESSMENT</h3>
-                  <p className="text-xs text-[#6B7280]">Independent security evaluation based on malicious payloads, PII leaks & script risks</p>
-                </div>
+          {/* DOCUMENT RISK ASSESSMENT */}
+          <GlassCard className="space-y-6">
+            <SectionHeader
+              icon={ShieldAlert}
+              title="Document Risk Assessment"
+              subtitle="Independent security evaluation based on malicious payloads, PII leaks & script risks"
+              action={<RiskBadge level={riskLevel} label={`${riskLevel} RISK`} />}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+              <div className="space-y-2.5">
+                <h4 className="text-[10px] font-mono font-semibold text-[#77727E] uppercase tracking-[0.14em]">
+                  Risk Factors &amp; Reasons
+                </h4>
+                {riskAssessment.reasons?.map((reason, idx) => (
+                  <div key={idx} className="p-3.5 bg-[#FEF6E8] rounded-xl border border-[#F3D6A4] flex items-start space-x-2.5">
+                    <AlertTriangle className="w-4 h-4 text-[#B87514] shrink-0 mt-0.5" />
+                    <span className="text-[#17151D]">{reason}</span>
+                  </div>
+                ))}
+                {(!riskAssessment.reasons || riskAssessment.reasons.length === 0) && (
+                  <p className="text-[#2E7D5B] p-3.5 bg-[#EBF7F1] rounded-xl border border-[#BBE5D0]">
+                    Clean: Zero unencrypted PII, API keys, or malicious script payloads detected.
+                  </p>
+                )}
               </div>
 
-              <span
-                className={`px-3 py-1 rounded-full text-xs font-bold uppercase border ${
-                  riskLevel === 'CRITICAL' || riskLevel === 'HIGH'
-                    ? 'bg-[#D96C6C]/15 text-[#D96C6C] border-[#D96C6C]/30'
-                    : riskLevel === 'MEDIUM'
-                    ? 'bg-[#D9A441]/15 text-[#D9A441] border-[#D9A441]/30'
-                    : 'bg-[#5B8C5A]/15 text-[#5B8C5A] border-[#5B8C5A]/30'
-                }`}
-              >
-                {riskLevel} RISK LEVEL
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Risk Reasons */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-[#2B2B2B] uppercase tracking-wider">Risk Factors & Evaluation Reasons</h4>
-                <div className="space-y-2 text-xs">
-                  {riskAssessment.reasons?.map((reason, idx) => (
-                    <div key={idx} className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-2.5">
-                      <AlertTriangle className="w-4 h-4 text-[#D9A441] flex-shrink-0 mt-0.5" />
-                      <span className="text-[#6B7280]">{reason}</span>
-                    </div>
-                  ))}
-                  {(!riskAssessment.reasons || riskAssessment.reasons.length === 0) && (
-                    <p className="text-[#5B8C5A] p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB]">
-                      Clean: Zero unencrypted PII, API keys, or malicious script payloads detected.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Recommendations */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-[#2B2B2B] uppercase tracking-wider">Security Recommendations</h4>
-                <div className="space-y-2 text-xs">
-                  {riskAssessment.recommendations?.map((rec, idx) => (
-                    <div key={idx} className="p-3 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] flex items-start space-x-2.5">
-                      <CheckCircle className="w-4 h-4 text-[#5B8C5A] flex-shrink-0 mt-0.5" />
-                      <span className="text-[#6B7280]">{rec}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Categorized Findings System (Phase 15) */}
-          {findingsList.length > 0 && (
-            <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-4">
-              <h3 className="text-sm font-bold text-[#2B2B2B] border-b border-[#E5E7EB] pb-3 flex items-center space-x-2">
-                <FileCheck className="text-[#8E9A7D] w-4 h-4" />
-                <span>Categorized Security & Authenticity Findings</span>
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                {findingsList.map((f, idx) => (
-                  <div key={idx} className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1.5">
-                    <div className="flex justify-between items-center">
-                      <span className="font-mono text-[10px] font-bold text-[#8E9A7D] uppercase tracking-wider">
-                        {f.category}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                          f.severity === 'CRITICAL' || f.severity === 'HIGH'
-                            ? 'bg-[#D96C6C]/15 text-[#D96C6C]'
-                            : f.severity === 'WARNING'
-                            ? 'bg-[#D9A441]/15 text-[#D9A441]'
-                            : 'bg-[#5B8C5A]/15 text-[#5B8C5A]'
-                        }`}
-                      >
-                        {f.severity}
-                      </span>
-                    </div>
-                    <h4 className="font-bold text-[#2B2B2B]">{f.title}</h4>
-                    <p className="text-[#6B7280] leading-relaxed">{f.description}</p>
+              <div className="space-y-2.5">
+                <h4 className="text-[10px] font-mono font-semibold text-[#77727E] uppercase tracking-[0.14em]">
+                  Security Recommendations
+                </h4>
+                {riskAssessment.recommendations?.map((rec, idx) => (
+                  <div key={idx} className="p-3.5 bg-[#EBF7F1] rounded-xl border border-[#BBE5D0] flex items-start space-x-2.5">
+                    <CheckCircle className="w-4 h-4 text-[#2E7D5B] shrink-0 mt-0.5" />
+                    <span className="text-[#17151D]">{rec}</span>
                   </div>
                 ))}
               </div>
             </div>
+          </GlassCard>
+
+          {/* Categorized Findings */}
+          {findingsList.length > 0 && (
+            <GlassCard className="space-y-4">
+              <SectionHeader icon={FileCheck} title="Categorized Security & Authenticity Findings" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                {findingsList.map((f, idx) => (
+                  <div key={idx} className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="font-mono text-[10px] font-semibold text-[#C77C9B] uppercase tracking-wider">
+                        {f.category}
+                      </span>
+                      <RiskBadge level={f.severity} />
+                    </div>
+                    <h4 className="font-display font-semibold text-[#17151D]">{f.title}</h4>
+                    <p className="text-[#77727E] leading-relaxed">{f.description}</p>
+                  </div>
+                ))}
+              </div>
+            </GlassCard>
           )}
 
           {/* Masked Sensitive PII Breakdown */}
-          <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl space-y-4 shadow-xs">
-            <h3 className="text-sm font-bold text-[#2B2B2B] border-b border-[#E5E7EB] pb-3 flex items-center space-x-2">
-              <Key className="text-[#D96C6C] w-4 h-4" />
-              <span>Masked Sensitive Information Breakdown</span>
-            </h3>
-
+          <GlassCard className="space-y-4">
+            <SectionHeader icon={Key} title="Masked Sensitive Information Breakdown" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-              <div className="p-3.5 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#6B7280]">API Keys & Tokens</span>
-                <p className="text-lg font-bold text-[#D96C6C]">{sensitive.details?.apiKeyCount || 0} Expose(s)</p>
-                <span className="text-[11px] font-mono text-[#9CA3AF]">Masked: sk_live_...****</span>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">API Keys &amp; Tokens</span>
+                <p className="font-display text-lg font-semibold text-[#C53F52]">{sensitive.details?.apiKeyCount || 0} Expose(s)</p>
+                <span className="text-[11px] font-mono text-[#77727E]">Masked: sk_live_...****</span>
               </div>
-
-              <div className="p-3.5 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#6B7280]">Social Security Numbers</span>
-                <p className="text-lg font-bold text-[#D96C6C]">{sensitive.details?.ssnCount || 0} Expose(s)</p>
-                <span className="text-[11px] font-mono text-[#9CA3AF]">Masked: ***-**-1234</span>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">Social Security Numbers</span>
+                <p className="font-display text-lg font-semibold text-[#C53F52]">{sensitive.details?.ssnCount || 0} Expose(s)</p>
+                <span className="text-[11px] font-mono text-[#77727E]">Masked: ***-**-1234</span>
               </div>
-
-              <div className="p-3.5 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#6B7280]">Credit Card Numbers</span>
-                <p className="text-lg font-bold text-[#D96C6C]">{sensitive.details?.creditCardCount || 0} Expose(s)</p>
-                <span className="text-[11px] font-mono text-[#9CA3AF]">Masked: 4111-****-1111</span>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">Credit Card Numbers</span>
+                <p className="font-display text-lg font-semibold text-[#C53F52]">{sensitive.details?.creditCardCount || 0} Expose(s)</p>
+                <span className="text-[11px] font-mono text-[#77727E]">Masked: 4111-****-1111</span>
               </div>
-
-              <div className="p-3.5 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-                <span className="text-[#6B7280]">Phishing URLs</span>
-                <p className="text-lg font-bold text-[#D9A441]">{sensitive.details?.suspiciousUrlCount || 0} Pattern(s)</p>
-                <span className="text-[11px] font-mono text-[#9CA3AF]">High-risk domain scan</span>
+              <div className="p-4 bg-[#F8F5FB] rounded-2xl border border-[#DED9E3] space-y-1">
+                <span className="text-[#77727E]">Phishing URLs</span>
+                <p className="font-display text-lg font-semibold text-[#B87514]">{sensitive.details?.suspiciousUrlCount || 0} Pattern(s)</p>
+                <span className="text-[11px] font-mono text-[#77727E]">High-risk domain scan</span>
               </div>
             </div>
-          </div>
+          </GlassCard>
 
-          {/* Raw Technical JSON Collapsible */}
-          <div className="p-6 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-4">
+          {/* Technical JSON Collapsible */}
+          <GlassCard className="space-y-4">
             <button
+              type="button"
               onClick={() => setShowRawJson(!showRawJson)}
-              className="w-full flex items-center justify-between text-xs font-bold text-[#2B2B2B] hover:text-[#7F8F73] transition-colors"
+              className="w-full flex items-center justify-between text-xs font-display font-semibold text-[#17151D] hover:text-[#C77C9B] transition-colors cursor-pointer"
             >
               <span>Technical Data / Raw JSON</span>
               {showRawJson ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
 
             {showRawJson && (
-              <pre className="p-4 bg-[#F8F7F4] rounded-xl text-xs font-mono text-[#7F8F73] border border-[#E5E7EB] overflow-x-auto max-h-96">
+              <pre className="p-4 bg-[#F8F5FB] rounded-xl text-xs font-mono text-[#17151D] border border-[#DED9E3] overflow-x-auto max-h-96">
                 {JSON.stringify(analysisResult, null, 2)}
               </pre>
             )}
-          </div>
+          </GlassCard>
         </div>
       )}
     </div>

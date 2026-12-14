@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaCheckCircle, FaExclamationTriangle, FaInfoCircle } from 'react-icons/fa';
-
+import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { useErrorLogs } from '../context/ErrorLogContext';
 
 export default function Toast({ toast: propToast }) {
@@ -9,15 +8,21 @@ export default function Toast({ toast: propToast }) {
   const toast = propToast || errorLogContext?.toast;
 
   const icons = {
-    success: <FaCheckCircle className="text-emerald-400 text-lg" />,
-    error: <FaExclamationTriangle className="text-rose-400 text-lg" />,
-    info: <FaInfoCircle className="text-blue-400 text-lg" />,
+    success: <CheckCircle2 className="w-4 h-4 text-[#2E7D5B] shrink-0" />,
+    error: <AlertTriangle className="w-4 h-4 text-[#C53F52] shrink-0" />,
+    info: <Info className="w-4 h-4 text-[#C77C9B] shrink-0" />,
   };
 
-  const borders = {
-    success: 'border-emerald-500/30 bg-emerald-950/80 text-emerald-200',
-    error: 'border-rose-500/30 bg-rose-950/80 text-rose-200',
-    info: 'border-blue-500/30 bg-blue-950/80 text-blue-200',
+  const styles = {
+    success: 'border-[#BBE5D0] bg-white/95 text-[#17151D]',
+    error: 'border-[#F2BDC4] bg-white/95 text-[#17151D]',
+    info: 'border-[#DED9E3] bg-white/95 text-[#17151D]',
+  };
+
+  const badges = {
+    success: 'bg-[#EBF7F1]',
+    error: 'bg-[#FCEEEF]',
+    info: 'bg-[#F0EAF4]',
   };
 
   return (
@@ -25,15 +30,18 @@ export default function Toast({ toast: propToast }) {
       {toast && (
         <motion.div
           key={toast.id || toast.message}
-          initial={{ opacity: 0, y: 50, scale: 0.95 }}
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          className={`fixed bottom-6 right-6 z-50 flex items-center space-x-3 px-4 py-3 rounded-xl border backdrop-blur-md shadow-2xl ${
-            borders[toast.type] || borders.info
+          exit={{ opacity: 0, y: 16, scale: 0.96 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className={`fixed bottom-5 right-5 z-50 max-w-sm flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-xl ${
+            styles[toast.type] || styles.info
           }`}
         >
-          {icons[toast.type] || icons.info}
-          <span className="text-sm font-medium">{toast.message}</span>
+          <div className={`p-1.5 rounded-xl ${badges[toast.type] || badges.info}`}>
+            {icons[toast.type] || icons.info}
+          </div>
+          <span className="text-xs font-medium leading-snug">{toast.message}</span>
         </motion.div>
       )}
     </AnimatePresence>

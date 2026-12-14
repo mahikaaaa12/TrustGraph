@@ -23,39 +23,39 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 max-w-2xl mx-auto my-12 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-6 text-[#2B2B2B]">
-          <div className="flex items-center space-x-3 text-[#D96C6C]">
-            <div className="p-3 bg-[#D96C6C]/10 rounded-xl">
+        <div className="p-8 max-w-2xl mx-auto my-12 tg-surface-card space-y-6 text-[#17151D]">
+          <div className="flex items-center space-x-3 text-[#C53F52]">
+            <div className="p-3 bg-[#FCEEEF] border border-[#F2BDC4] rounded-xl">
               <AlertTriangle className="w-6 h-6 stroke-[1.75]" />
             </div>
             <div>
-              <h2 className="text-lg font-bold">Analysis Display Error</h2>
-              <p className="text-xs text-[#6B7280]">
+              <h2 className="font-display text-lg font-semibold text-[#17151D]">Analysis Display Error</h2>
+              <p className="text-xs text-[#77727E]">
                 We received the analysis response, but encountered a UI rendering error displaying the results.
               </p>
             </div>
           </div>
 
           {this.state.error && (
-            <div className="p-4 bg-[#F8F7F4] rounded-xl border border-[#E5E7EB] space-y-1">
-              <span className="text-[11px] font-mono text-[#9CA3AF] uppercase">Telemetry Error Details:</span>
-              <p className="text-xs font-mono text-[#D96C6C] font-semibold">{this.state.error.toString()}</p>
+            <div className="p-4 bg-[#F8F5FB] rounded-xl border border-[#DED9E3] space-y-1">
+              <span className="text-[10px] font-mono text-[#77727E] uppercase tracking-wider">Telemetry Error Details:</span>
+              <p className="text-xs font-mono text-[#C53F52] font-semibold">{this.state.error.toString()}</p>
             </div>
           )}
 
-          <div className="flex items-center space-x-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={this.handleReset}
-              className="px-4 py-2.5 bg-[#8E9A7D] hover:bg-[#7F8F73] text-white text-xs font-semibold rounded-xl transition-colors flex items-center space-x-2 shadow-xs"
+              className="px-4 py-2.5 tg-btn-gradient text-xs font-semibold rounded-xl flex items-center space-x-2"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Try Again</span>
             </button>
             <a
               href="/dashboard"
-              className="px-4 py-2.5 bg-[#F8F7F4] hover:bg-[#F3F2EF] text-[#2B2B2B] border border-[#E5E7EB] text-xs font-semibold rounded-xl transition-colors flex items-center space-x-2"
+              className="px-4 py-2.5 bg-white hover:bg-[#F0EAF4] text-[#17151D] border border-[#DED9E3] text-xs font-semibold rounded-xl transition-colors flex items-center space-x-2"
             >
-              <LayoutDashboard className="w-4 h-4" />
+              <LayoutDashboard className="w-4 h-4 text-[#77727E]" />
               <span>Back to Dashboard</span>
             </a>
           </div>

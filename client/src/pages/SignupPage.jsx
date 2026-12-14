@@ -3,7 +3,8 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth, getRoleDefaultRoute } from '../context/AuthContext';
 import { useErrorLogs } from '../context/ErrorLogContext';
-import { Shield, User, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
+import { BrandLogo } from '../components/ui';
+import { User, Mail, Lock, ArrowRight, CheckCircle, AlertTriangle } from 'lucide-react';
 
 export default function SignupPage() {
   const { login, logout } = useAuth();
@@ -79,167 +80,193 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] flex text-[#2B2B2B] font-sans">
-      {/* Left Column */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#F3F2EF] p-16 flex-col justify-between border-r border-[#E5E7EB] relative overflow-hidden">
-        <NavLink to="/" className="flex items-center space-x-3 group relative z-10">
-          <div className="w-9 h-9 rounded-xl bg-[#8E9A7D] flex items-center justify-center text-white shadow-xs">
-            <Shield className="w-5 h-5 stroke-[1.75]" />
-          </div>
-          <span className="text-xl font-bold text-[#2B2B2B] tracking-tight">
-            Trust<span className="text-[#8E9A7D]">Graph</span>
-          </span>
-        </NavLink>
+    <div
+      className="min-h-screen relative flex items-center justify-center p-4 sm:p-8 text-[#17151D] font-sans overflow-hidden"
+      style={{ background: 'linear-gradient(135deg, #F0EAF4 0%, #E5E3EA 100%)' }}
+    >
+      {/* Ambient Glows */}
+      <div
+        className="pointer-events-none absolute -top-24 right-[-6%] w-[460px] h-[460px] rounded-full opacity-45 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #E5A2BA 0%, transparent 70%)' }}
+      />
+      <div
+        className="pointer-events-none absolute -bottom-24 left-[-6%] w-[420px] h-[420px] rounded-full opacity-60 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #DCD3E8 0%, transparent 70%)' }}
+      />
 
-        <div className="space-y-6 relative z-10 max-w-lg">
-          <h1 className="text-4xl font-extrabold text-[#2B2B2B] leading-tight">
-            Multi-Modal Risk Analysis & Forensics Engine
-          </h1>
-          <div className="space-y-3 text-xs text-[#6B7280]">
-            <div className="flex items-center space-x-3">
-              <CheckCircle className="text-[#5B8C5A] w-4 h-4 stroke-[1.75]" />
-              <span>Multi-modal risk evaluation across PDF, DOCX, and image files</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <CheckCircle className="text-[#5B8C5A] w-4 h-4 stroke-[1.75]" />
-              <span>Real-time SSL certificate telemetry and heuristic phishing risk</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <CheckCircle className="text-[#5B8C5A] w-4 h-4 stroke-[1.75]" />
-              <span>Forensic audit report exports with explainable feature attribution</span>
+      <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left Editorial Column */}
+        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between space-y-10 pr-6">
+          <NavLink to="/">
+            <BrandLogo size="lg" showTagline subtitle="Digital Forensics" />
+          </NavLink>
+
+          <div className="space-y-6">
+            <h1 className="font-display text-4xl xl:text-5xl font-medium uppercase tracking-[-0.02em] leading-[1.06] text-[#17151D]">
+              MULTI-MODAL{' '}
+              <span className="text-[#C77C9B]">TRUST INTELLIGENCE.</span>
+            </h1>
+
+            <div className="space-y-3 text-xs text-[#5C5470]">
+              <div className="flex items-center space-x-3 p-3 rounded-2xl bg-white/70 border border-[#DED9E3]">
+                <CheckCircle className="text-[#2E7D5B] w-4 h-4 stroke-[2] shrink-0" />
+                <span>Forensic verification across PDF, DOCX, TXT, and image artifacts</span>
+              </div>
+              <div className="flex items-center space-x-3 p-3 rounded-2xl bg-white/70 border border-[#DED9E3]">
+                <CheckCircle className="text-[#2E7D5B] w-4 h-4 stroke-[2] shrink-0" />
+                <span>Real-time SSL certificate telemetry and phishing risk signals</span>
+              </div>
+              <div className="flex items-center space-x-3 p-3 rounded-2xl bg-white/70 border border-[#DED9E3]">
+                <CheckCircle className="text-[#2E7D5B] w-4 h-4 stroke-[2] shrink-0" />
+                <span>Creator post verification and audit report exports</span>
+              </div>
             </div>
           </div>
+
+          <p className="text-[11px] font-mono text-[#77727E]">
+            © {new Date().getFullYear()} TrustGraph Security Intelligence
+          </p>
         </div>
 
-        <div className="text-xs text-[#9CA3AF] relative z-10">
-          © 2026 TrustGraph AI Inc. All rights reserved.
-        </div>
-      </div>
-
-      {/* Right Column */}
-      <div className="w-full lg:w-1/2 p-8 sm:p-16 flex items-center justify-center relative">
-        <div className="w-full max-w-md space-y-6 bg-white p-8 sm:p-10 rounded-3xl border border-[#E5E7EB] shadow-xs">
-          <div>
-            <h2 className="text-2xl font-bold text-[#2B2B2B] tracking-tight">Create Account</h2>
-            <p className="text-xs text-[#6B7280] mt-1.5">Get started with AI-powered digital trust evaluation.</p>
-          </div>
-
-          {errorMsg && (
-            <div className="p-3.5 bg-[#D96C6C]/10 border border-[#D96C6C]/30 rounded-xl text-xs text-[#D96C6C]">
-              {errorMsg}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-xs font-semibold text-[#6B7280]">Full Name</label>
-              <div className="relative mt-1">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] w-4 h-4 stroke-[1.5]" />
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Sarah Connor"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D]"
-                  required
-                />
-              </div>
+        {/* Right Signup Card */}
+        <div className="lg:col-span-6 w-full max-w-md mx-auto">
+          <div className="tg-surface-card p-7 sm:p-9 space-y-5">
+            <div className="lg:hidden pb-1">
+              <NavLink to="/">
+                <BrandLogo size="md" />
+              </NavLink>
             </div>
 
-            <div>
-              <label className="text-xs font-semibold text-[#6B7280]">Corporate Email</label>
-              <div className="relative mt-1">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] w-4 h-4 stroke-[1.5]" />
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="analyst@enterprise.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D]"
-                  required
-                />
-              </div>
+            <div className="space-y-1">
+              <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-[#C77C9B]">
+                Account Onboarding
+              </span>
+              <h2 className="font-display text-2xl font-semibold text-[#17151D] tracking-tight">
+                Create Account
+              </h2>
+              <p className="text-xs text-[#77727E]">
+                Get started with AI-powered digital trust evaluation.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs font-semibold text-[#6B7280]">Password</label>
-                <div className="relative mt-1">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] w-4 h-4 stroke-[1.5]" />
-                  <input
-                    type="password"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D]"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-[#6B7280]">Confirm Password</label>
-                <div className="relative mt-1">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] w-4 h-4 stroke-[1.5]" />
-                  <input
-                    type="password"
-                    value={form.confirmPassword}
-                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl text-xs text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D]"
-                    required
-                  />
-                </div>
-              </div>
-            </div>
-
-            {form.password && (
-              <div className="space-y-1 pt-1">
-                <div className="flex justify-between text-[10px] font-mono text-[#6B7280]">
-                  <span>Password Strength</span>
-                  <span className="font-bold">{strength}%</span>
-                </div>
-                <div className="h-1.5 w-full bg-[#F3F2EF] rounded-full overflow-hidden">
-                  <div
-                    className={`h-full transition-all ${
-                      strength < 50 ? 'bg-[#D96C6C]' : strength < 100 ? 'bg-[#D9A441]' : 'bg-[#5B8C5A]'
-                    }`}
-                    style={{ width: `${strength}%` }}
-                  />
-                </div>
+            {errorMsg && (
+              <div className="p-3.5 bg-[#FCEEEF] border border-[#F2BDC4] rounded-xl text-xs text-[#C53F52] flex items-start space-x-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
               </div>
             )}
 
-            <div>
-              <label className="text-xs font-semibold text-[#6B7280]">Account Role</label>
-              <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full mt-1 bg-[#F8F7F4] border border-[#E5E7EB] rounded-xl px-3.5 py-2.5 text-xs text-[#2B2B2B] focus:outline-none focus:border-[#8E9A7D]"
-                required
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-semibold text-[#5C5470]">Full Name</label>
+                <div className="relative mt-1">
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#77727E] w-4 h-4 stroke-[1.75]" />
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Sarah Connor"
+                    className="w-full pl-10 pr-4 py-2.5 tg-input text-xs"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-[#5C5470]">Corporate Email</label>
+                <div className="relative mt-1">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#77727E] w-4 h-4 stroke-[1.75]" />
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="analyst@enterprise.com"
+                    className="w-full pl-10 pr-4 py-2.5 tg-input text-xs"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="text-xs font-semibold text-[#5C5470]">Password</label>
+                  <div className="relative mt-1">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#77727E] w-4 h-4 stroke-[1.75]" />
+                    <input
+                      type="password"
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      placeholder="••••••••"
+                      className="w-full pl-10 pr-4 py-2.5 tg-input text-xs"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[#5C5470]">Confirm Password</label>
+                  <div className="relative mt-1">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#77727E] w-4 h-4 stroke-[1.75]" />
+                    <input
+                      type="password"
+                      value={form.confirmPassword}
+                      onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                      placeholder="••••••••"
+                      className="w-full pl-10 pr-4 py-2.5 tg-input text-xs"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {form.password && (
+                <div className="space-y-1.5 pt-0.5">
+                  <div className="flex justify-between text-[10px] font-mono text-[#77727E]">
+                    <span>Password Strength</span>
+                    <span className="font-semibold text-[#17151D]">{strength}%</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-[#ECE7F1] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all ${
+                        strength < 50 ? 'bg-[#C53F52]' : strength < 100 ? 'bg-[#B87514]' : 'bg-[#2E7D5B]'
+                      }`}
+                      style={{ width: `${strength}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="text-xs font-semibold text-[#5C5470]">Account Role</label>
+                <select
+                  value={form.role}
+                  onChange={(e) => setForm({ ...form, role: e.target.value })}
+                  className="w-full mt-1 tg-input px-3.5 py-2.5 text-xs"
+                  required
+                >
+                  <option value="">-- Select Your Role --</option>
+                  <option value="INDUSTRY_ANALYST">Industry Analyst</option>
+                  <option value="CONTENT_CREATOR">Content Creator</option>
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3.5 tg-btn-gradient font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
               >
-                <option value="">-- Select Your Role --</option>
-                <option value="INDUSTRY_ANALYST">Industry Analyst</option>
-                <option value="CONTENT_CREATOR">Content Creator</option>
-              </select>
-            </div>
+                <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
+                <ArrowRight className="w-4 h-4 stroke-[2]" />
+              </button>
+            </form>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 bg-[#8E9A7D] hover:bg-[#7F8F73] disabled:bg-[#E5E7EB] text-white font-semibold rounded-xl text-xs transition-colors shadow-xs flex items-center justify-center space-x-2"
-            >
-              <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
-              <ArrowRight className="w-4 h-4 stroke-[2]" />
-            </button>
-          </form>
-
-          <p className="text-xs text-center text-[#6B7280] pt-2 border-t border-[#E5E7EB]">
-            Already have an account?{' '}
-            <NavLink to="/login" className="text-[#7F8F73] font-bold hover:underline">
-              Sign In
-            </NavLink>
-          </p>
+            <p className="text-xs text-center text-[#77727E] pt-3 border-t border-[#DED9E3]">
+              Already have an account?{' '}
+              <NavLink to="/login" className="text-[#17151D] font-semibold hover:text-[#C77C9B] transition-colors">
+                Sign In
+              </NavLink>
+            </p>
+          </div>
         </div>
       </div>
     </div>

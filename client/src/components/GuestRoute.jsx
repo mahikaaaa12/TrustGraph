@@ -7,8 +7,11 @@ export default function GuestRoute() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-[#0B1220] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+      <div
+        className="h-screen w-screen flex flex-col items-center justify-center space-y-4"
+        style={{ background: 'linear-gradient(135deg, #F0EAF4 0%, #E5E3EA 100%)' }}
+      >
+        <div className="w-11 h-11 rounded-full border-4 border-[#DCD3E8] border-t-[#C77C9B] animate-spin" />
       </div>
     );
   }
